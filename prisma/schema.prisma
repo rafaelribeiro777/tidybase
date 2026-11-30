@@ -1,0 +1,1110 @@
+// Tidybase — Phase 1 data model
+// Company → Customers → Properties → Appointments → Quotes → Invoices
+// Every business record carries companyId (multi-tenant isolation, enforced server-side).
+// Dates for scheduling are stored as wall-clock strings in the business timezone
+// ("YYYY-MM-DD" and "HH:MM") so recurring jobs stay at the same local time across DST.
+// Money is stored in cents (Int).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Company {
+  id                 String   @id @default(cuid())
+  name               String
+  slug               String   @unique
+  email              String?
+  phone              String?
+  website            String?
+  street             String?
+  unit               String?
+  city               String?
+  state              String?
+  zip                String?
+  country            String   @default("US")
+  logoPath           String?
+  currency           String   @default("USD")
+  timezone           String   @default("America/New_York")
+  defaultLocale      String   @default("en")
+  // JSON: { "mon": ["08:00","17:00"], ... } – missing day = closed
+  workingHours       String   @default("{}")
+  defaultDurationMin Int      @default(120)
+  recurringHorizonDays Int    @default(120)
+  // JSON percent discounts by frequency: { "WEEKLY": 15, "BIWEEKLY": 10, "MONTHLY": 5 } (saveDiscounts),
+  // plus "TRIWEEKLY" for portal estimates (saveQuotePricing). Read with parseDiscounts.
+  frequencyDiscounts String   @default("{}")
+  taxRatePct         Float    @default(0)
+  paymentTerms       Int      @default(14)
+  paymentInstructions String?
+  quoteValidityDays  Int      @default(30)
+  bookingEnabled     Boolean  @default(true)
+  nextInvoiceNumber  Int      @default(1001)
+  nextQuoteNumber    Int      @default(1001)
+  onboarded          Boolean  @default(false)
+  isDemo             Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  users           User[]
+  cleaners        Cleaner[]
+  customers       Customer[]
+  properties      Property[]
+  serviceTypes    ServiceType[]
+  addOns          AddOn[]
+  series          RecurringSeries[]
+  appointments    Appointment[]
+  quotes          Quote[]
+  bookingRequests BookingRequest[]
+  invoices        Invoice[]
+  payments        Payment[]
+  expenses        Expense[]
+  supplyProducts  SupplyProduct[]
+  shoppingItems   ShoppingListItem[]
+  emails          EmailLog[]
+  timeEntries     TimeEntry[]
+  jobPhotos       JobPhoto[]
+  messages        Message[]
+  payrollStatements PayrollStatement[]
+  // Newline-separated default job checklist (used when a service type has none)
+  defaultChecklist String?
+
+  // ---- Phase 3: customer portal ----
+  nextRequestNumber   Int     @default(1001)
+  quoteTerms          String? // default terms & conditions printed on official quotes
+  // JSON quote-pricing rules used for preliminary estimates (src/features/sales/quote-pricing.ts)
+  quotePricing        String  @default("{}")
+  // AI-assisted quoting is opt-in: everything below is off until an Owner/Manager turns it on.
+  aiQuoting           Boolean @default(false) // master switch
+  aiAutoEstimate      Boolean @default(true)  // prepare a preliminary estimate as soon as a request arrives
+  aiReviewFirst       Boolean @default(true)  // hold preliminary estimates until a manager sends them
+  aiFollowUps         Boolean @default(false) // automated acknowledgement + follow-up questions
+  customerAttachments Boolean @default(false) // customers may attach photos to messages
+
+  // ---- Training & Development ----
+  // Optional: when on, new team members automatically get the courses in the company's onboarding program.
+  trainingAutoOnboarding Boolean @default(false)
+  trainingCourses     TrainingCourse[]
+
+  customerAccounts    CustomerAccount[]
+  quoteRequests       QuoteRequest[]
+  notifications       Notification[]
+  auditLogs           AuditLog[]
+  paymentMethods      CompanyPaymentMethod[]
+  conversations       CustomerConversation[]
+}
+
+// Access levels (see src/lib/permissions.ts):
+//   OWNER, MANAGER  → one identical ADMIN permission group (full access)
+//   SUPERVISOR      → own assigned jobs (with addresses), own pay, job stopwatch
+//   EMPLOYEE        → own anonymous jobs, own pay, checklists/photos, messages
+model User {
+  id                 String    @id @default(cuid())
+  companyId          String
+  company            Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name               String
+  email              String    @unique
+  passwordHash       String
+  role               String    @default("OWNER") // OWNER | MANAGER | SUPERVISOR | EMPLOYEE
+  locale             String    @default("en")
+  active             Boolean   @default(true)
+  mustChangePassword Boolean   @default(false)
+  // Worker profile (required for SUPERVISOR / EMPLOYEE, optional for admins)
+  cleanerId          String?   @unique
+  cleaner            Cleaner?  @relation(fields: [cleanerId], references: [id], onDelete: SetNull)
+  lastLoginAt        DateTime?
+  createdAt          DateTime  @default(now())
+  sessions           Session[]
+  sentMessages       Message[] @relation("MessageSender")
+  threadMessages     Message[] @relation("MessageThread")
+
+  @@index([companyId])
+}
+
+model Session {
+  id        String   @id // sha256 of the cookie token
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Cleaner {
+  id              String   @id @default(cuid())
+  companyId       String
+  company         Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name            String
+  phone           String?
+  email           String?
+  color           String   @default("#14a37f")
+  position        String   @default("EMPLOYEE") // SUPERVISOR | EMPLOYEE
+  // Compensation: HOURLY (hourlyCostCents per worked hour) | PER_JOB (perJobCents) | PERCENT (payPercent of job price)
+  payType         String   @default("HOURLY")
+  hourlyCostCents Int      @default(0)
+  perJobCents     Int      @default(0)
+  payPercent      Float    @default(0)
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  appointments    AppointmentCleaner[]
+  user            User?
+  payrollStatements PayrollStatement[]
+  payrollLines    PayrollLine[]
+  supervisedCustomers Customer[] @relation("CustomerSupervisor")
+  conversations   CustomerConversation[]
+  trainingAssignments TrainingAssignment[]
+
+  @@index([companyId])
+}
+
+model Customer {
+  id                 String   @id @default(cuid())
+  companyId          String
+  company            Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name               String
+  email              String?
+  phone              String?
+  locale             String   @default("en")
+  serviceTypeId      String?
+  serviceType        ServiceType? @relation(fields: [serviceTypeId], references: [id], onDelete: SetNull)
+  standardPriceCents Int?
+  notes              String?
+  archived           Boolean  @default(false)
+  // LEAD = signed up through the portal, no accepted quote yet; ACTIVE = service relationship
+  status             String   @default("ACTIVE")
+  // Supervisor the customer may contact through the portal (a Cleaner with position SUPERVISOR)
+  supervisorId       String?
+  supervisor         Cleaner? @relation("CustomerSupervisor", fields: [supervisorId], references: [id], onDelete: SetNull)
+  // Accepted cleaning plan (set when the customer accepts an official quote)
+  planQuoteId        String?
+  planFrequency      String?
+  planInterval       Int?
+  // Customer-entered service preferences
+  preferredFrequency String?
+  preferredServices  String?  // JSON array of cleaning types / areas
+  servicePreferences String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  properties   Property[]
+  appointments Appointment[]
+  series       RecurringSeries[]
+  quotes       Quote[]
+  invoices     Invoice[]
+  account        CustomerAccount?
+  quoteRequests  QuoteRequest[]
+  addressChanges AddressChange[]
+  conversations  CustomerConversation[]
+  scheduleRequests ScheduleRequest[]
+  paymentSubmissions PaymentSubmission[]
+
+  @@index([companyId, name])
+}
+
+// Customer portal login (a separate, external account class — never a User).
+// One account per customer record; phone (digits only) is unique per company.
+model CustomerAccount {
+  id             String    @id @default(cuid())
+  companyId      String
+  company        Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customerId     String    @unique
+  customer       Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  name           String    // as entered at sign-up
+  phone          String    // digits only
+  email          String?
+  passwordHash   String
+  locale         String    @default("en")
+  photoKey       String?
+  // false while a sign-up that matched an EXISTING CRM customer waits for a manager to confirm it.
+  // Until then the portal shows only what this account itself created (no CRM history).
+  verified       Boolean   @default(true)
+  active         Boolean   @default(true)
+  lastLoginAt    DateTime?
+  createdAt      DateTime  @default(now())
+  sessions       CustomerSession[]
+
+  @@unique([companyId, phone])
+  @@index([companyId, email])
+}
+
+model CustomerSession {
+  id        String          @id // sha256 of the cookie token
+  accountId String
+  account   CustomerAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime        @default(now())
+
+  @@index([accountId])
+}
+
+model Property {
+  id                 String   @id @default(cuid())
+  companyId          String
+  company            Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customerId         String
+  customer           Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  label              String?
+  street             String
+  unit               String?
+  city               String
+  state              String
+  zip                String
+  country            String   @default("US")
+  lat                Float?
+  lng                Float?
+  verified           Boolean  @default(false)
+  sizeSqft           Int?
+  bedrooms           Int?
+  bathrooms          Float?
+  accessInstructions String?
+  petsNotes          String?
+  propertyType       String?  // HOUSE | APARTMENT | CONDO | TOWNHOUSE | OTHER
+  floors             Int?
+  isPrimary          Boolean  @default(false)
+  // Replaced by a customer address change: hidden from the portal, kept for history/appointments.
+  archived           Boolean  @default(false)
+  // Property created through the portal by this customer account (visible to an unverified account).
+  createdByAccountId String?
+  createdAt          DateTime @default(now())
+
+  appointments Appointment[]
+  series       RecurringSeries[]
+  quotes       Quote[]
+  homeAccess   HomeAccess?
+  quoteRequests QuoteRequest[]
+
+  @@index([companyId])
+  @@index([customerId])
+}
+
+// Home Access & Special Instructions. The whole set is stored ENCRYPTED (AES-256-GCM,
+// src/lib/crypto.ts) because it can hold lockbox, gate and alarm codes. Readable by admins,
+// the customer, and workers assigned to an active job at the property; every view is audited.
+model HomeAccess {
+  id            String   @id @default(cuid())
+  companyId     String
+  propertyId    String   @unique
+  property      Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  data          String   // encrypted JSON
+  updatedByType String   @default("CUSTOMER") // CUSTOMER | USER
+  updatedByName String?
+  updatedAt     DateTime @updatedAt
+}
+
+model ServiceType {
+  id                  String   @id @default(cuid())
+  companyId           String
+  company             Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name                String
+  basePriceCents      Int      @default(0)
+  perBedroomCents     Int      @default(0)
+  perBathroomCents    Int      @default(0)
+  perSqftCents        Float    @default(0) // cents per square foot
+  minPriceCents       Int      @default(0)
+  defaultDurationMin  Int      @default(120)
+  active              Boolean  @default(true)
+  sortOrder           Int      @default(0)
+  checklist           String?  // newline-separated checklist template
+
+  customers    Customer[]
+  appointments Appointment[]
+  series       RecurringSeries[]
+  quotes       Quote[]
+  bookings     BookingRequest[]
+
+  @@index([companyId])
+}
+
+model AddOn {
+  id         String  @id @default(cuid())
+  companyId  String
+  company    Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name       String
+  priceCents Int     @default(0)
+  active     Boolean @default(true)
+
+  @@index([companyId])
+}
+
+model RecurringSeries {
+  id               String   @id @default(cuid())
+  companyId        String
+  company          Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customerId       String
+  customer         Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  propertyId       String
+  property         Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  serviceTypeId    String?
+  serviceType      ServiceType? @relation(fields: [serviceTypeId], references: [id], onDelete: SetNull)
+  frequency        String   // WEEKLY | BIWEEKLY | MONTHLY | CUSTOM
+  interval         Int      @default(1) // CUSTOM: every N units
+  intervalUnit     String   @default("WEEK") // CUSTOM: DAY | WEEK | MONTH
+  startDate        String   // YYYY-MM-DD (first occurrence)
+  endDate          String?  // YYYY-MM-DD inclusive, null = no end
+  startTime        String   // HH:MM
+  durationMin      Int
+  priceCents       Int
+  instructions     String?
+  internalNotes    String?
+  cleanerIds       String   @default("[]") // JSON array
+  generatedUntil   String?  // YYYY-MM-DD
+  active           Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  appointments     Appointment[]
+
+  @@index([companyId])
+}
+
+model Appointment {
+  id               String   @id @default(cuid())
+  companyId        String
+  company          Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customerId       String
+  customer         Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  propertyId       String
+  property         Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  serviceTypeId    String?
+  serviceType      ServiceType? @relation(fields: [serviceTypeId], references: [id], onDelete: SetNull)
+  seriesId         String?
+  series           RecurringSeries? @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  originalDate     String?  // occurrence key for recurring series (prevents duplicates)
+  date             String   // YYYY-MM-DD
+  startTime        String   // HH:MM
+  durationMin      Int
+  priceCents       Int
+  status           String   @default("SCHEDULED") // SCHEDULED | IN_PROGRESS | COMPLETED | CANCELLED | SKIPPED
+  instructions     String?
+  internalNotes    String?
+  isException      Boolean  @default(false) // edited individually; series edits won't overwrite
+  // Stop number on the assigned supervisor's route for that day (set on the Routes page).
+  routeOrder       Int?
+  // Set when the customer changed their service address after this visit was scheduled.
+  addressReview    Boolean  @default(false)
+  // The owner edited this visit's to-do list by hand, so changing the default checklist
+  // (or the service's checklist) no longer replaces it.
+  checklistCustomized Boolean @default(false)
+  completedAt      DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  scheduleRequests ScheduleRequest[]
+  cleaners     AppointmentCleaner[]
+  invoices     Invoice[]
+  quote        Quote?
+  booking      BookingRequest?
+  timeEntries  TimeEntry[]
+  checklist    ChecklistItem[]
+  photos       JobPhoto[]
+  payrollLines PayrollLine[]
+  messages     Message[]
+
+  @@unique([seriesId, originalDate])
+  @@index([companyId, date])
+}
+
+model AppointmentCleaner {
+  appointmentId    String
+  appointment      Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  cleanerId        String
+  cleaner          Cleaner     @relation(fields: [cleanerId], references: [id], onDelete: Cascade)
+  payOverrideCents Int?        // fixed pay for this worker on this job (overrides their pay settings)
+
+  @@id([appointmentId, cleanerId])
+}
+
+// Job stopwatch: one row per start/stop interval.
+model TimeEntry {
+  id            String      @id @default(cuid())
+  companyId     String
+  company       Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  appointmentId String
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  startedAt     DateTime
+  endedAt       DateTime?
+  startedById   String?
+  createdAt     DateTime    @default(now())
+
+  @@index([appointmentId])
+}
+
+model ChecklistItem {
+  id            String      @id @default(cuid())
+  appointmentId String
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  label         String
+  done          Boolean     @default(false)
+  doneAt        DateTime?
+  doneById      String?
+  doneByName    String?
+  sortOrder     Int         @default(0)
+
+  @@index([appointmentId])
+}
+
+model JobPhoto {
+  id             String      @id @default(cuid())
+  companyId      String
+  company        Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  appointmentId  String
+  appointment    Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  key            String
+  kind           String      @default("AFTER") // BEFORE | AFTER | ISSUE
+  uploadedById   String?
+  uploadedByName String?
+  createdAt      DateTime    @default(now())
+
+  @@index([appointmentId])
+}
+
+// Internal messages. Each Supervisor/Employee has one thread with management (threadUser = the worker).
+model Message {
+  id            String       @id @default(cuid())
+  companyId     String
+  company       Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  threadUserId  String
+  threadUser    User         @relation("MessageThread", fields: [threadUserId], references: [id], onDelete: Cascade)
+  senderId      String?
+  sender        User?        @relation("MessageSender", fields: [senderId], references: [id], onDelete: SetNull)
+  fromAdmin     Boolean
+  body          String
+  // Message translation (src/features/messaging/translation.ts): the language the body is written in
+  // (ISO 639-1, null = not recognized yet) and its translations as JSON { [locale]: text } ("" = no
+  // translation needed). The original body is never changed.
+  lang          String?
+  translations  String?
+  appointmentId String?
+  appointment   Appointment? @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  readAt        DateTime?    // read by the other side
+  createdAt     DateTime     @default(now())
+
+  @@index([companyId, threadUserId])
+}
+
+model PayrollStatement {
+  id           String    @id @default(cuid())
+  companyId    String
+  company      Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  cleanerId    String
+  cleaner      Cleaner   @relation(fields: [cleanerId], references: [id], onDelete: Cascade)
+  periodStart  String
+  periodEnd    String
+  status       String    @default("DRAFT") // DRAFT | APPROVED | PUBLISHED (visible to the worker)
+  totalCents   Int       @default(0)
+  minutes      Int       @default(0)
+  notes        String?
+  approvedAt   DateTime?
+  approvedBy   String?
+  publishedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  lines        PayrollLine[]
+
+  @@index([companyId, cleanerId])
+}
+
+model PayrollLine {
+  id            String           @id @default(cuid())
+  statementId   String
+  statement     PayrollStatement @relation(fields: [statementId], references: [id], onDelete: Cascade)
+  cleanerId     String
+  cleaner       Cleaner          @relation(fields: [cleanerId], references: [id], onDelete: Cascade)
+  appointmentId String?          // null = manual adjustment (bonus, deduction…)
+  appointment   Appointment?     @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  date          String
+  description   String
+  minutes       Int              @default(0)
+  amountCents   Int
+  sortOrder     Int              @default(0)
+
+  // A job can only be paid once per worker.
+  @@unique([cleanerId, appointmentId])
+}
+
+model Quote {
+  id             String   @id @default(cuid())
+  companyId      String
+  company        Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  number         Int
+  customerId     String
+  customer       Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  propertyId     String?
+  property       Property? @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  serviceTypeId  String?
+  serviceType    ServiceType? @relation(fields: [serviceTypeId], references: [id], onDelete: SetNull)
+  frequency      String   @default("ONE_TIME")
+  interval       Int      @default(1)      // CUSTOM: every N units
+  intervalUnit   String   @default("WEEK") // CUSTOM: DAY | WEEK | MONTH
+  sizeSqft       Int?
+  bedrooms       Int?
+  bathrooms      Float?
+  specialRequirements String?
+  notes          String?
+  terms          String?
+  subtotalCents  Int      @default(0)
+  discountCents  Int      @default(0)
+  totalCents     Int      @default(0)
+  durationMin    Int?
+  // DRAFT | SENT | APPROVED (accepted by the customer) | REJECTED (declined by the customer) | CONVERTED
+  status         String   @default("DRAFT")
+  issueDate      String
+  expiresAt      String
+  appointmentId  String?  @unique
+  appointment    Appointment? @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  // Portal quotes: the request it answers, the manager approval (mandatory before sending),
+  // and the customer's decision.
+  quoteRequestId String?  @unique
+  quoteRequest   QuoteRequest? @relation(fields: [quoteRequestId], references: [id], onDelete: SetNull)
+  approvedAt     DateTime?
+  approvedByName String?
+  sentAt         DateTime?
+  respondedAt    DateTime?
+  responseNote   String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  items          QuoteItem[]
+
+  @@unique([companyId, number])
+}
+
+model QuoteItem {
+  id             String @id @default(cuid())
+  quoteId        String
+  quote          Quote  @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  kind           String @default("SERVICE") // SERVICE | ADDON | CUSTOM
+  description    String
+  quantity       Float  @default(1)
+  unitPriceCents Int
+  sortOrder      Int    @default(0)
+}
+
+model BookingRequest {
+  id            String   @id @default(cuid())
+  companyId     String
+  company       Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name          String
+  email         String
+  phone         String?
+  locale        String   @default("en")
+  street        String
+  unit          String?
+  city          String
+  state         String
+  zip           String
+  country       String   @default("US")
+  serviceTypeId String?
+  serviceType   ServiceType? @relation(fields: [serviceTypeId], references: [id], onDelete: SetNull)
+  frequency     String   @default("ONE_TIME")
+  preferredDate String
+  preferredTime String?
+  bedrooms      Int?
+  bathrooms     Float?
+  sizeSqft      Int?
+  notes         String?
+  status        String   @default("PENDING") // PENDING | APPROVED | DECLINED
+  appointmentId String?  @unique
+  appointment   Appointment? @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  createdAt     DateTime @default(now())
+
+  @@index([companyId, status])
+}
+
+model Invoice {
+  id             String   @id @default(cuid())
+  companyId      String
+  company        Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  number         Int
+  customerId     String
+  customer       Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  appointmentId  String?
+  appointment    Appointment? @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  issueDate      String
+  dueDate        String
+  status         String   @default("DRAFT") // DRAFT | SENT | PAID | CANCELLED  (OVERDUE is derived)
+  subtotalCents  Int      @default(0)
+  discountCents  Int      @default(0)
+  taxRatePct     Float    @default(0)
+  taxCents       Int      @default(0)
+  totalCents     Int      @default(0)
+  paidCents      Int      @default(0)
+  notes          String?
+  sentAt         DateTime?
+  paidAt         String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  items          InvoiceItem[]
+  payments       Payment[]
+  paymentSubmissions PaymentSubmission[]
+
+  @@unique([companyId, number])
+  @@index([companyId, status])
+}
+
+model InvoiceItem {
+  id             String  @id @default(cuid())
+  invoiceId      String
+  invoice        Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  description    String
+  quantity       Float   @default(1)
+  unitPriceCents Int
+  sortOrder      Int     @default(0)
+}
+
+model Payment {
+  id          String   @id @default(cuid())
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  invoiceId   String
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  amountCents Int
+  date        String   // YYYY-MM-DD
+  method      String   // CASH | CHECK | CARD | BANK_TRANSFER | ZELLE | VENMO | OTHER
+  // MANUAL = recorded by the owner (money received outside the app).
+  // STRIPE = reserved for a future payment-provider integration.
+  source      String   @default("MANUAL")
+  externalId  String?
+  note        String?
+  createdAt   DateTime @default(now())
+
+  @@index([companyId, date])
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  date        String
+  category    String   @default("SUPPLIES") // SUPPLIES | OTHER
+  description String
+  amountCents Int
+  createdAt   DateTime @default(now())
+
+  @@index([companyId, date])
+}
+
+model SupplyProduct {
+  id            String   @id @default(cuid())
+  companyId     String
+  company       Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name          String
+  category      String
+  brand         String?
+  retailer      String   // WALMART | AMAZON | HOME_DEPOT | LOWES | COSTCO | TARGET | OTHER
+  packageSize   Float?
+  unit          String?  // oz | fl_oz | gal | l | ml | count | rolls | sheets | lb
+  priceCents    Int?
+  shippingCents Int?
+  availability  String?  // IN_STOCK | OUT_OF_STOCK | UNKNOWN
+  url           String?
+  imageUrl      String?
+  verifiedAt    String?  // YYYY-MM-DD the owner (or provider) last checked the price
+  // MANUAL = price entered by the owner; DEMO = illustrative sample data (never live);
+  // provider name (e.g. WALMART_API) = fetched from an authorized integration.
+  source        String   @default("MANUAL")
+  favorite      Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  shoppingItems ShoppingListItem[]
+
+  @@index([companyId, category])
+}
+
+model ShoppingListItem {
+  id         String   @id @default(cuid())
+  companyId  String
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  productId  String?
+  product    SupplyProduct? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name       String
+  quantity   Int      @default(1)
+  purchased  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([companyId])
+}
+
+model EmailLog {
+  id          String   @id @default(cuid())
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  to          String
+  subject     String
+  body        String
+  status      String   // SENT | NOT_CONFIGURED | FAILED
+  error       String?
+  relatedType String?
+  relatedId   String?
+  createdAt   DateTime @default(now())
+
+  @@index([companyId])
+}
+
+// =====================================================================================
+// Phase 3 — Customer portal
+// =====================================================================================
+
+// A customer's request for a cleaning quote (7-step form in the portal). Never confirms a visit.
+model QuoteRequest {
+  id                String   @id @default(cuid())
+  companyId         String
+  company           Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  number            Int
+  customerId        String
+  customer          Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  propertyId        String?
+  property          Property? @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  accountId         String?  // portal account that submitted it
+  // NEW | UNDER_REVIEW | INFO_REQUIRED | PRELIM_SENT | APPROVED | SENT | ACCEPTED | REJECTED | DECLINED
+  // (EXPIRED is derived from the official quote's expiration date)
+  status            String   @default("NEW")
+  locale            String   @default("en")
+  // Step 1 — contact snapshot
+  contactName       String
+  contactPhone      String
+  contactEmail      String?
+  // Step 2 — property
+  bedrooms          Int?
+  bathrooms         Float?
+  sizeSqft          Int?
+  propertyType      String?
+  floors            Int?
+  propertyNotes     String?
+  // Step 3 — cleaning requirements
+  areas             String   @default("[]") // JSON array of area keys
+  otherAreas        String?
+  cleaningType      String   @default("STANDARD") // STANDARD | DEEP | MOVE_IN | MOVE_OUT | OTHER
+  cleaningTypeOther String?
+  // Step 4 — frequency
+  frequency         String   @default("ONE_TIME") // ONE_TIME | WEEKLY | BIWEEKLY | TRIWEEKLY | MONTHLY | CUSTOM
+  frequencyCustom   String?
+  schedulingNotes   String?
+  // Step 5 — condition
+  conditionNotes    String?
+  areaNotes         String   @default("{}") // JSON { areaKey: note }
+  // Step 6 — additional information
+  specialRequirements String?
+  pets              String?
+  attention         String?
+  products          String?
+  otherNotes        String?
+  // Management only
+  internalNotes     String?
+  translations      String   @default("{}") // JSON { locale: { field: text } } (manager review aid)
+  reviewedAt        DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  photos    QuoteRequestPhoto[]
+  estimates QuoteEstimate[]
+  messages  QuoteRequestMessage[]
+  quote     Quote?
+
+  @@unique([companyId, number])
+  @@index([companyId, status])
+  @@index([customerId])
+}
+
+// Private photos of the property's condition (served only via /api/portal/photos/[id]).
+model QuoteRequestPhoto {
+  id        String       @id @default(cuid())
+  companyId String
+  requestId String
+  request   QuoteRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  key       String
+  area      String?
+  note      String?
+  createdAt DateTime     @default(now())
+
+  @@index([requestId])
+}
+
+// Preliminary estimate. Prices always come from the company's pricing rules
+// (src/features/sales/quote-pricing.ts); the AI may only pick a condition level and add-ons from the
+// configured list, never a price. A preliminary estimate is never a binding offer.
+model QuoteEstimate {
+  id              String       @id @default(cuid())
+  companyId       String
+  requestId       String
+  request         QuoteRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  source          String       // AI | RULES
+  model           String?
+  status          String       @default("DRAFT") // DRAFT (internal) | SENT (shown to the customer) | SUPERSEDED
+  serviceTypeId   String?
+  items           String       @default("[]") // JSON EstimateItem[] (quote-pricing.ts): [{ kind, key (i18n key), vars?, label?, cents }]
+  subtotalCents   Int
+  discountCents   Int          @default(0)
+  totalCents      Int
+  durationMin     Int?
+  conditionLevel  String?      // LIGHT | NORMAL | HEAVY | VERY_HEAVY
+  addOnIds        String       @default("[]")
+  customerMessage String?      // explanation for the customer, in their language
+  internalNotes   String?      // reasoning for the manager
+  followUps       String       @default("[]") // JSON array of questions for the customer
+  aiProblem       String?      // i18n key when the AI was enabled but its review wasn't used
+  createdAt       DateTime     @default(now())
+  sentAt          DateTime?
+
+  @@index([requestId])
+}
+
+// Conversation about one quote request (customer ↔ business; automated messages are labeled).
+model QuoteRequestMessage {
+  id        String       @id @default(cuid())
+  companyId String
+  requestId String
+  request   QuoteRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  author    String       // CUSTOMER | STAFF | AI | SYSTEM
+  authorName String?
+  userId    String?      // the staff User who wrote a STAFF message (plain id, no FK); null on older rows
+  body      String
+  lang         String?    // language of body + translations JSON — see Message
+  translations String?
+  readAt    DateTime?    // read by the other side
+  createdAt DateTime     @default(now())
+
+  @@index([requestId])
+}
+
+// History of customer service-address changes. Scheduled visits are never moved silently:
+// they're flagged (Appointment.addressReview) until a manager decides.
+model AddressChange {
+  id             String    @id @default(cuid())
+  companyId      String
+  customerId     String
+  customer       Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  fromPropertyId String?
+  toPropertyId   String?
+  oldAddress     String
+  newAddress     String
+  flaggedCount   Int       @default(0)
+  status         String    @default("PENDING") // PENDING | APPLIED (future visits moved) | KEPT
+  reviewedAt     DateTime?
+  reviewedByName String?
+  createdAt      DateTime  @default(now())
+
+  @@index([companyId, status])
+}
+
+// Customer request to reschedule or cancel a visit. Reviewed by management; never applied directly.
+model ScheduleRequest {
+  id             String      @id @default(cuid())
+  companyId      String
+  customerId     String
+  customer       Customer    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  appointmentId  String
+  appointment    Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  kind           String      // RESCHEDULE | CANCEL
+  preferredDate  String?
+  preferredTime  String?
+  reason         String?
+  status         String      @default("PENDING") // PENDING | DONE | DECLINED
+  response       String?
+  reviewedAt     DateTime?
+  reviewedByName String?
+  createdAt      DateTime    @default(now())
+
+  @@index([companyId, status])
+}
+
+// Customer ↔ supervisor messaging. A conversation can ONLY be created by the customer's first
+// message (enforced in src/features/messaging/conversation-actions.ts); staff can reply, never initiate.
+model CustomerConversation {
+  id           String    @id @default(cuid())
+  companyId    String
+  company      Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customerId   String
+  customer     Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  supervisorId String?   // null = goes to the office (no supervisor assigned)
+  supervisor   Cleaner?  @relation(fields: [supervisorId], references: [id], onDelete: SetNull)
+  lastMessageAt DateTime @default(now())
+  createdAt    DateTime  @default(now())
+  messages     CustomerMessage[]
+
+  @@index([companyId, supervisorId])
+  @@index([customerId])
+}
+
+model CustomerMessage {
+  id               String               @id @default(cuid())
+  companyId        String
+  conversationId   String
+  conversation     CustomerConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender           String               // CUSTOMER | SUPERVISOR | MANAGER
+  userId           String?
+  senderName       String?              // staff first name shown to the customer
+  body             String
+  lang             String?              // language of body + translations JSON — see Message
+  translations     String?
+  attachmentKey    String?
+  readByCustomerAt DateTime?
+  readByStaffAt    DateTime?
+  createdAt        DateTime             @default(now())
+
+  @@index([conversationId])
+}
+
+// In-app notifications. Stored as a message kind + parameters and rendered in the reader's
+// language. Never contains access codes or other household instructions.
+model Notification {
+  id         String    @id @default(cuid())
+  companyId  String
+  company    Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  audience   String    // ADMIN (all Owners/Managers) | CUSTOMER | WORKER (one team member)
+  customerId String?
+  cleanerId  String?   // WORKER audience
+  kind       String
+  params     String    @default("{}")
+  link       String?
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([companyId, audience, readAt])
+  @@index([customerId, readAt])
+  @@index([cleanerId, readAt])
+}
+
+// Audit trail of important customer and management actions (including every view of
+// household access instructions). Never stores the instructions themselves.
+model AuditLog {
+  id         String   @id @default(cuid())
+  companyId  String
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  actorType  String   // USER | CUSTOMER | SYSTEM | AI
+  actorId    String?
+  actorName  String?
+  action     String
+  entityType String?
+  entityId   String?
+  details    String?  // JSON
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  @@index([companyId, createdAt])
+  @@index([entityType, entityId])
+}
+
+// Payment methods the business accepts. Manual methods (Zelle, other) show the company's
+// instructions; gateway methods (card, Apple Pay, in-app) need a payment provider
+// (src/features/billing/payments) and are shown as "not available online yet" until one is connected.
+model CompanyPaymentMethod {
+  id           String   @id @default(cuid())
+  companyId    String
+  company      Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  kind         String   // ZELLE | CARD | APPLE_PAY | IN_APP | OTHER
+  label        String?  // name of an OTHER method
+  instructions String?
+  enabled      Boolean  @default(false)
+  sortOrder    Int      @default(0)
+
+  @@index([companyId])
+}
+
+// "I've sent this payment" from the customer (manual methods). It is NOT a payment: the invoice
+// is only marked paid after a manager confirms the money arrived.
+model PaymentSubmission {
+  id             String   @id @default(cuid())
+  companyId      String
+  invoiceId      String
+  invoice        Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  customerId     String
+  customer       Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  methodKind     String
+  methodLabel    String
+  amountCents    Int
+  sentOn         String   // YYYY-MM-DD
+  reference      String?
+  note           String?
+  status         String   @default("PENDING") // PENDING | CONFIRMED | REJECTED
+  reviewedAt     DateTime?
+  reviewedByName String?
+  paymentId      String?
+  createdAt      DateTime @default(now())
+
+  @@index([companyId, status])
+}
+
+// =====================================================================================
+// Training & Development (optional — each company builds and controls its own program)
+// =====================================================================================
+
+// A company's training course. Its content lives in versions: once anyone has been assigned a
+// version, edits create a NEW version, so completion records always point at what was actually
+// learned. Suggested templates are only copied into a company when it chooses to use one.
+model TrainingCourse {
+  id             String   @id @default(cuid())
+  companyId      String
+  company        Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  title          String   // mirrors the current version
+  templateKey    String?  // created from a suggested template (src/features/training/training-templates.ts)
+  active         Boolean  @default(true) // archived courses can't be newly assigned
+  currentVersion Int      @default(1)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  versions        TrainingCourseVersion[]
+  onboardingItems OnboardingItem[]
+  assignments     TrainingAssignment[]
+
+  @@index([companyId])
+}
+
+model TrainingCourseVersion {
+  id               String         @id @default(cuid())
+  courseId         String
+  course           TrainingCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  version          Int
+  title            String
+  description      String?
+  estimatedMinutes Int?
+  content          String         @default("[]") // JSON materials: [{ id, type: TEXT|LINK|FILE, title, body?, url?, fileKey?, fileName?, fileType? }]
+  changeNote       String?
+  createdByName    String?
+  createdAt        DateTime       @default(now())
+  assignments      TrainingAssignment[]
+
+  @@unique([courseId, version])
+}
+
+// The company's onboarding program: which courses new team members get, in what order, for which
+// roles, whether they're mandatory, and the deadline (days after assignment).
+model OnboardingItem {
+  id        String         @id @default(cuid())
+  companyId String
+  courseId  String
+  course    TrainingCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  required  Boolean        @default(true)
+  dueDays   Int?
+  roles     String         @default("[\"SUPERVISOR\",\"EMPLOYEE\"]") // JSON array of positions
+  sortOrder Int            @default(0)
+
+  @@unique([companyId, courseId])
+}
+
+// A course version assigned to one team member. Completed assignments are permanent history.
+model TrainingAssignment {
+  id              String                @id @default(cuid())
+  companyId       String
+  cleanerId       String
+  cleaner         Cleaner               @relation(fields: [cleanerId], references: [id], onDelete: Cascade)
+  courseId        String
+  course          TrainingCourse        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  versionId       String
+  courseVersion   TrainingCourseVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  source          String                @default("MANUAL") // ONBOARDING | MANUAL | UPDATE
+  required        Boolean               @default(true)
+  dueDate         String?               // YYYY-MM-DD
+  status          String                @default("ASSIGNED") // ASSIGNED | IN_PROGRESS | COMPLETED
+  assignedByName  String?
+  assignedAt      DateTime              @default(now())
+  startedAt       DateTime?
+  completedAt     DateTime?
+  completedByName String?               // the team member, or the manager who recorded it
+  completionNote  String?
+  sortOrder       Int                   @default(0)
+
+  @@index([companyId, cleanerId])
+  @@index([courseId])
+}
