@@ -1,4 +1,4 @@
-# Tidybase — cleaning business management
+# Tidybase — cleaning business management platform
 
 A multilingual (English / Español / Português) SaaS foundation for small residential cleaning companies (1–30 cleaners).
 One administrative dashboard to run the business — schedule, customers, quotes & online bookings, invoices, supply price comparison, team, payroll, messages, settings — plus a restricted portal for supervisors and employees.
