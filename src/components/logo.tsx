@@ -3,15 +3,16 @@ import { cn } from "./ui";
 
 /**
  * The Tidybase logo (files in public/brand, originals in brand/original). `tone` is the background it
- * sits on: "light" (cream or white) uses the original, "dark" the version with cream lettering.
+ * sits on: "light" (cream or white) uses the original colors, "dark" the monochromatic logo in cream with
+ * a hollow honeycomb.
  */
 export function Logo({ tone = "light", className }: { tone?: "light" | "dark"; className?: string }) {
-  return <img src={tone === "dark" ? "/brand/logo-reversed.svg" : "/brand/logo.svg"} alt="Tidybase" width={1309} height={427} className={cn("w-auto", className ?? "h-10")} />;
+  return <img src={tone === "dark" ? "/brand/logo-mono-cream.svg" : "/brand/logo.svg"} alt="Tidybase" width={1309} height={427} className={cn("w-auto", className ?? "h-10")} />;
 }
 
-/** The honeycomb alone, for small spaces. Decorative: no alt text. */
-export function LogoMark({ className }: { className?: string }) {
-  return <img src="/brand/mark.svg" alt="" width={375} height={427} className={cn("w-auto", className ?? "h-8")} />;
+/** The honeycomb alone, for small spaces (the dark version has slightly heavier lines). Decorative: no alt text. */
+export function LogoMark({ tone = "light", className }: { tone?: "light" | "dark"; className?: string }) {
+  return <img src={tone === "dark" ? "/brand/mark-mono-cream.svg" : "/brand/mark.svg"} alt="" width={375} height={427} className={cn("w-auto", className ?? "h-8")} />;
 }
 
 /** Large background ornament for public pages: the honeycomb drawn in fine gold lines. */

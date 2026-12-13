@@ -114,7 +114,7 @@ export function AppShell({
       {/* Mobile top bar */}
       <div className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-ink px-4 py-2.5 lg:hidden">
         <span className="flex min-w-0 items-center gap-2.5">
-          <LogoMark className="h-8 shrink-0" />
+          <LogoMark tone="dark" className="h-8 shrink-0" />
           <span className="truncate font-semibold text-white">{companyName}</span>
         </span>
         <button onClick={() => setOpen(true)} className="rounded-md p-2 text-gray-300 hover:bg-white/10 hover:text-white" aria-label={t("nav.openMenu")}>
