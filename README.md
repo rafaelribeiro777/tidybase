@@ -27,7 +27,7 @@ Other scripts: `npm run build`, `npm start`, `npm run typecheck`, `npx tsx scrip
 |---|---|
 | Frontend + backend | Next.js 15 (App Router, React Server Components, Server Actions), TypeScript |
 | UI | Tailwind CSS, lucide icons, small in-house component kit (`src/components`; feature components live in `src/features/*`) |
-| Database | Prisma ORM. SQLite for development; switch `provider` to `postgresql` in `prisma/schema.prisma` for production |
+| Database | Prisma ORM. SQLite for development, PostgreSQL for production (schema and migrations generated into `prisma/production`) |
 | Auth | Email + password (bcrypt), opaque session tokens stored hashed in the DB, httpOnly cookies, sign-in rate limiting |
 | Validation | Zod on the server for every action; error messages are i18n keys, so they appear in the owner's language |
 | i18n | JSON dictionaries in `src/messages/{en,es,pt}.json`, `Intl` for dates, numbers and currency |
@@ -182,13 +182,9 @@ scripts/check-i18n.ts    translation check
 | Sensitive-field encryption | Built in | Set `DATA_ENCRYPTION_KEY` (32 bytes, base64 or hex) in production. Development creates `./.data-key`; keep it — losing the key makes saved home-access instructions unreadable |
 | Live retailer prices | Not connected | Register an authorized provider (e.g. Walmart Affiliate API, Amazon Product Advertising API) in `LIVE_PROVIDERS` in `src/features/supplies/supplies.ts`. No scraping. Until then owners enter the price they saw plus the date they checked; the app computes unit prices (per fl oz / oz / item / roll), flags prices older than 30 days, and links to each store's search page. Demo prices carry a **Demo price** badge and the note *“Sample data from {date} — not a real price”* |
 
-## Production checklist
+## Production
 
-* Switch Prisma to PostgreSQL and use `prisma migrate deploy`; schedule automatic database backups with your host. Owners can also download a full JSON backup or CSV exports from *Settings → Data*.
-* Access control is enforced in the server's data-access layer on every request. Once on PostgreSQL, you can add row-level security policies keyed on company and role as a second, database-level line of defense (SQLite, used for development, has no row-level security).
-* Set `APP_URL` (used in booking links and owner emails), configure SMTP, and serve over HTTPS (session cookies become `Secure` in production).
-* Replace `src/lib/storage.ts` with object storage if you run more than one server.
-* The in-memory sign-in and booking rate limiters are per process; use Redis or your platform's rate limiting when scaling out.
+See [DEPLOY.md](DEPLOY.md). `render.yaml` publishes the app on Render with PostgreSQL and a permanent disk. A live server refuses to start when `DATABASE_URL`, `APP_URL`, `DATA_ENCRYPTION_KEY` or `UPLOAD_DIR` is missing or unsafe (`src/lib/env.ts`), and the demo workspace is off unless `DEMO_ENABLED=true`.
 
 ## Scope
 

@@ -32,6 +32,7 @@ import {
   type ActionResult,
 } from "@/lib/validation";
 import { zLocale } from "@/lib/action-helpers";
+import { clientIp } from "@/lib/rate-limit";
 import { audit, notifyAdmins, notifyCustomer } from "@/features/messaging/notify";
 import { messageLang } from "@/features/messaging/language";
 import { translateForReaders } from "@/features/messaging/translation";
@@ -46,7 +47,7 @@ const zPhoneReq = z.preprocess(
 
 async function requestMeta() {
   const h = await headers();
-  return { ip: h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local", userAgent: (h.get("user-agent") ?? "").slice(0, 200) };
+  return { ip: clientIp(h), userAgent: (h.get("user-agent") ?? "").slice(0, 200) };
 }
 
 const actor = (c: CustomerCtx) => ({ type: "CUSTOMER" as const, id: c.account.id, name: c.account.name });

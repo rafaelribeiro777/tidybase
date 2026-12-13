@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ReceiptText, Search } from "lucide-react";
-import { db } from "@/lib/db";
+import { containsText, db } from "@/lib/db";
 import { requireCtx } from "@/lib/context";
 import { INVOICE_TONES, invoiceStatus } from "@/lib/status";
 import { getFinancials } from "@/features/billing/finance";
@@ -19,7 +19,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
   const q = (sp.q ?? "").trim();
   const [invoices, fin] = await Promise.all([
     db.invoice.findMany({
-      where: { companyId: ctx.companyId, ...(q ? { customer: { name: { contains: q } } } : {}) },
+      where: { companyId: ctx.companyId, ...(q ? { customer: { name: containsText(q) } } : {}) },
       include: { customer: { select: { name: true } } },
       orderBy: { number: "desc" },
     }),

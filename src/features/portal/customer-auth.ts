@@ -67,7 +67,7 @@ export const getCustomer = cache(async () => {
     verified: account.verified,
     locale,
     t: createTranslator(locale),
-    fmt: makeFormatters(locale, account.company.currency),
+    fmt: makeFormatters(locale, account.company.currency, account.company.timezone),
     today: todayIn(account.company.timezone),
   };
 });

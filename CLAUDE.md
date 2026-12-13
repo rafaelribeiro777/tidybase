@@ -89,6 +89,8 @@ scripts/          check-i18n.ts (translation check).
   a plain module next to it. Page files export only the default component and `metadata`/`generateMetadata`.
 - Client forms use `ActionForm` / `ActionButton` from `src/components/form.tsx` (useActionState, field
   errors, toasts, confirm dialog).
+- **Timestamps** (`fmt.dateTime`) are shown in the company's time zone: pass `company.timezone` to
+  `makeFormatters` / `Providers`. Links in emails use `appUrl()` (`src/lib/env.ts`), never `process.env.APP_URL`.
 - **Dates** are wall-clock strings `YYYY-MM-DD` and times `HH:MM` in the company time zone (`ctx.today`).
   Use `src/lib/dates.ts` for calendar maths, not `new Date()`. **Money** is integer cents; format it with
   `ctx.fmt` / the formatters in `src/lib/format.ts`.
@@ -107,7 +109,11 @@ scripts/          check-i18n.ts (translation check).
   `src/components`.
 - **Keep the guides current:** when you add, remove or rename a file, or change a rule, update that
   folder's `README.md` (and the tables above if a feature or screen changes).
-- **Database:** edit `prisma/schema.prisma`, then run `npx prisma db push` (no migrations in development).
+- **Database:** edit `prisma/schema.prisma`, run `npx prisma db push` (development, SQLite), then
+  `npm run db:migration -- <name>` (writes the PostgreSQL migration for the live site; the production build fails
+  without it). Never edit `prisma/production/schema.prisma`. Code must work on both: use `containsText(q)`
+  (`src/lib/db.ts`) for text search, and in check-then-write transactions lock the parent row first with a no-op
+  `updateMany` (see `generateSeries`, `createAppointment`, `ensureChecklist`).
   Statuses are plain strings and JSON settings are stored as strings; see `prisma/README.md`.
 
 ## Access rules (never weaken them)
@@ -143,6 +149,4 @@ npx tsx scripts/check-i18n.ts
 - `npm run db:seed` deletes and recreates the demo company. Run it only when asked.
 - Never print or commit `.env` or `.data-key`. Losing `.data-key` makes encrypted home-access data
   unreadable.
-- The project is not a git repository. Make a backup before large refactors.
-- `mergeChecklist` in `src/features/jobs/job-access.ts` holds a `TODO(human)` that the project owner will
-  implement. Leave it unless asked.
+- The live site deploys from `main` (`render.yaml`, `DEPLOY.md`): a push to `main` is a publication.

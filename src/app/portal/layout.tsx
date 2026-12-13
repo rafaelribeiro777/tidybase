@@ -10,7 +10,7 @@ export default async function PortalLayout({ children }: { children: React.React
   const c = await requireCustomer();
   const unread = await customerUnread(c);
   return (
-    <Providers locale={c.locale} messages={MESSAGES[c.locale]} currency={c.company.currency}>
+    <Providers locale={c.locale} messages={MESSAGES[c.locale]} currency={c.company.currency} timeZone={c.company.timezone}>
       <PortalShell
         companyName={c.company.name}
         logoUrl={c.company.logoPath ? `/api/files/${c.company.logoPath}` : null}

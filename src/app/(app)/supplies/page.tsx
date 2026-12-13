@@ -1,5 +1,5 @@
 import { ExternalLink, PackagePlus, Search } from "lucide-react";
-import { db } from "@/lib/db";
+import { containsText, db } from "@/lib/db";
 import { requireCtx } from "@/lib/context";
 import { diffDays } from "@/lib/dates";
 import { RETAILERS, RETAILER_NAMES, SUPPLY_CATEGORIES, liveProvidersConfigured, retailerSearchLinks, totalPrice, unitPrice } from "@/features/supplies/supplies";
@@ -29,7 +29,7 @@ export default async function SuppliesPage({ searchParams }: { searchParams: Pro
         ...(category ? { category } : {}),
         ...(retailer ? { retailer } : {}),
         ...(saved ? { favorite: true } : {}),
-        ...(q ? { OR: [{ name: { contains: q } }, { brand: { contains: q } }] } : {}),
+        ...(q ? { OR: [{ name: containsText(q) }, { brand: containsText(q) }] } : {}),
       },
     }),
     db.shoppingListItem.findMany({ where: { companyId }, include: { product: true }, orderBy: [{ purchased: "asc" }, { createdAt: "asc" }] }),

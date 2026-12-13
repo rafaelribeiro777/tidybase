@@ -53,6 +53,10 @@ export function occurrenceDates(rule: Rule, from: string, to: string): string[] 
  */
 export async function generateSeries(tx: Tx, series: RecurringSeries, until: string, fromOverride?: string) {
   if (!series.active) return 0;
+  // Lock the series first (a no-op write): two pages generating the same dates at once would otherwise
+  // both find them missing. The second waits here, then sees the rows below.
+  const live = await tx.recurringSeries.updateMany({ where: { id: series.id, active: true }, data: { active: true } });
+  if (!live.count) return 0;
   const from = fromOverride ?? (series.generatedUntil ? addDays(series.generatedUntil, 1) : series.startDate);
   const dates = occurrenceDates(series, from, until);
   let created = 0;

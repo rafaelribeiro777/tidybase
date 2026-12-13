@@ -7,6 +7,7 @@ One Prisma schema (`schema.prisma`, SQLite through `DATABASE_URL`, `file:./dev.d
 | File | Kind | What it does |
 |---|---|---|
 | `schema.prisma` | Prisma schema | All models, relations, unique keys and cascades. Comments name the code that owns tricky fields (`src/lib/permissions.ts`, `src/lib/crypto.ts`, `src/features/sales/quote-pricing.ts`, `src/features/messaging/conversation-actions.ts`, `src/features/messaging/translation.ts`, `src/features/billing/payments`, `src/features/training/training-templates.ts`). |
+| `production/` | generated | PostgreSQL schema and migrations for the live site, written by `npm run db:migration -- <name>` (`scripts/production-schema.mjs`). Never edit the schema there; read each migration before deploying. |
 | `seed.ts` | seed script (`tsx`) | Deletes every `isDemo` company and recreates one: "Sparkle & Shine Home Cleaning", slug `demo`, owner/manager/supervisor/employee users, services, add-ons, 5 cleaners, 12 customers, recurring series (generated 120 days ahead with `generateSeries`), one-off jobs, a route-planning day, invoices + payments, quotes, then calls `seedPortalDemo` and `seedTrainingDemo`, and finally adds `DEMO`-priced supplies, shopping list, expenses, time entries, a `PUBLISHED` payroll statement and internal messages. |
 | `demo-geo.ts` | seed data | `DEMO_COORDS` / `demoCoords(street)`: fixed lat/lng for the demo street addresses, so route planning works without a geocoding provider. |
 | `demo-portal.ts` | seed data | `seedPortalDemo`: AI/quote settings and quote-pricing rules, payment methods, customer accounts (Emily verified, Sofia `verified: false`), encrypted `HomeAccess`, quote requests with estimates and a sent quote, a customer conversation, a schedule request, a payment submission and notifications. |
@@ -42,7 +43,7 @@ One Prisma schema (`schema.prisma`, SQLite through `DATABASE_URL`, `file:./dev.d
 
 ## Changing the schema
 
-- Edit `schema.prisma`, then run `npx prisma db push` (or `npm run db:push`). There are no migrations in development; `db push` also regenerates the Prisma client.
+- Edit `schema.prisma`, then run `npx prisma db push` (or `npm run db:push`). There are no migrations in development; then run `npm run db:migration -- <name>` for the live site. `db push` also regenerates the Prisma client.
 - Give new columns a default or make them optional. Never accept a reset or data-loss prompt from `db push`: `dev.db` can contain real companies.
 - Restart `npm run dev` afterwards (`src/lib/db.ts` keeps the old client on `globalThis`), update the seed if a new field is required, then run `npm run typecheck` (it also checks `prisma/*.ts`).
 - When you add a business table, give it `companyId` and a `Company` relation with `onDelete: Cascade` so demo reseeding and company deletion still clean it up.

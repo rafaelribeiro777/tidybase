@@ -160,6 +160,8 @@ export async function createAppointment(_: ActionResult | null, fd: FormData): P
     // visits yet, so it can never clash (no rows are left behind by a clash result).
     const { customerId, propertyId } = await who.commit(tx);
     const base = { ...fields, customerId, propertyId: propertyId! };
+    // Lock the address (a no-op write): simultaneous bookings for it wait for each other.
+    await tx.property.updateMany({ where: { id: base.propertyId, companyId: ctx.companyId }, data: { companyId: ctx.companyId } });
     const clash = await findClash(tx, ctx, base.propertyId, dates, d.startTime, d.durationMin);
     if (clash) return { clash };
     if (d.frequency === "ONE_TIME") {
@@ -222,7 +224,7 @@ export async function updateAppointment(_: ActionResult | null, fd: FormData): P
   if (!series || scope === "THIS") {
     // Only a change of place or time can create a double booking; other edits skip the check.
     if (propertyId !== appt.propertyId || d.date !== appt.date || d.startTime !== appt.startTime || d.durationMin !== appt.durationMin) {
-      const clash = await findClash(db, ctx, propertyId, [d.date], d.startTime, d.durationMin, { ignore: (v) => v.id === id });
+      const clash = await db.$transaction((tx) => findClash(tx, ctx, propertyId, [d.date], d.startTime, d.durationMin, { ignore: (v) => v.id === id }));
       if (clash) return clashResult(ctx, clash);
     }
     await db.$transaction([
@@ -288,7 +290,7 @@ export async function updateAppointment(_: ActionResult | null, fd: FormData): P
     ignore = (v) => targetIds.has(v.id);
   }
   if (dates.length) {
-    const clash = await findClash(db, ctx, propertyId, dates, d.startTime, d.durationMin, { ignore, skipSeriesId: series.id });
+    const clash = await db.$transaction((tx) => findClash(tx, ctx, propertyId, dates, d.startTime, d.durationMin, { ignore, skipSeriesId: series.id }));
     if (clash) return clashResult(ctx, clash);
   }
 

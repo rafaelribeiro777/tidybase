@@ -4,6 +4,7 @@
 // time, so an Owner reading in Portuguese and a customer reading in Spanish each get their own
 // language. Parameters never contain household access instructions or codes.
 import { db } from "@/lib/db";
+import { appUrl } from "@/lib/env";
 import { createTranslator, type T } from "@/lib/i18n/translate";
 import { makeFormatters, type Formatters } from "@/lib/format";
 import { sendEmail } from "@/lib/email";
@@ -26,9 +27,9 @@ export async function notifyCustomer(companyId: string, customerId: string, kind
   if (!c || !to) return;
   const locale = c.account?.locale ?? c.locale;
   const t = createTranslator(locale);
-  const fmt = makeFormatters(locale, c.company.currency);
+  const fmt = makeFormatters(locale, c.company.currency, c.company.timezone);
   const { title, body } = renderNotification(t, fmt, "customer", kind, params);
-  const url = link ? `${process.env.APP_URL ?? ""}${link}` : "";
+  const url = link ? `${appUrl()}${link}` : "";
   const signature = [c.company.name, c.company.phone, c.company.email].filter(Boolean).join("\n");
   await sendEmail({
     companyId,

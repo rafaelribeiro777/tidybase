@@ -21,6 +21,8 @@ export function parseItems(raw: FormDataEntryValue | null): { ok: true; items: P
       items.push(r.data);
     }
     if (!items.length) return { ok: false, error: "validation.items" };
+    // Database integers stop at about 2.1 billion cents.
+    if (items.reduce((s, i) => s + Math.abs(i.quantity * i.unitPriceCents), 0) > 1_000_000_000) return { ok: false, error: "validation.items" };
     return { ok: true, items };
   } catch {
     return { ok: false, error: "validation.items" };

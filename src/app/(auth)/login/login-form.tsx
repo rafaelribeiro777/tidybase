@@ -7,13 +7,18 @@ import { login, loginDemo } from "@/features/company/auth-actions";
 
 const DEMO_ROLES = ["OWNER", "MANAGER", "SUPERVISOR", "EMPLOYEE"] as const;
 
-export function LoginForm({ hasDemo, demoSlug }: { hasDemo: boolean; demoSlug?: string | null }) {
+export function LoginForm({ hasDemo, demoSlug, canReset }: { hasDemo: boolean; canReset: boolean; demoSlug?: string | null }) {
   const t = useT();
   return (
     <div className="space-y-5">
       <ActionForm action={login} className="space-y-4">
         <Input name="email" type="email" label={t("auth.email")} autoComplete="email" required />
         <Input name="password" type="password" label={t("auth.password")} autoComplete="current-password" required />
+        {canReset && (
+          <Link href="/forgot" className="block text-right text-sm font-medium text-brand-700 hover:underline">
+            {t("auth.forgotPassword")}
+          </Link>
+        )}
         <SubmitButton className="w-full">{t("auth.signIn")}</SubmitButton>
       </ActionForm>
       {hasDemo && (

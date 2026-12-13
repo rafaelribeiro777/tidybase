@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Bot, ClipboardList, ExternalLink, ImageIcon } from "lucide-react";
 import { db } from "@/lib/db";
+import { appUrl } from "@/lib/env";
 import { requireCtx } from "@/lib/context";
 import { REQUEST_STATUSES, REQUEST_TONES, requestStatus } from "@/features/portal/portal-constants";
 import { Badge, Card, EmptyState, LinkButton, PageHeader, Table, cn, td, th } from "@/components/ui";
@@ -32,7 +33,7 @@ export default async function QuoteRequestsPage({ searchParams }: { searchParams
   const withStatus = rows.map((r) => ({ ...r, st: requestStatus(r, today) }));
   const shown = withStatus.filter((r) => (filter === "OPEN" ? OPEN.includes(r.st) : filter === "ALL" ? true : r.st === filter));
   const counts = Object.fromEntries(REQUEST_STATUSES.map((s) => [s, withStatus.filter((r) => r.st === s).length]));
-  const portalUrl = `${process.env.APP_URL ?? ""}/book/${ctx.company.slug}`;
+  const portalUrl = `${appUrl()}/book/${ctx.company.slug}`;
 
   return (
     <div>

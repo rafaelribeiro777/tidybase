@@ -93,14 +93,18 @@ type ExistingItem = { label: string; done: boolean; doneAt: Date | null; doneByI
 type NewItem = { label: string; sortOrder: number; done: boolean; doneAt: Date | null; doneById: string | null; doneByName: string | null };
 
 /**
- * Builds a visit's new checklist rows from the edited labels. `existing` is the visit's current list
- * (in order), so ticks already made on this visit can be carried over to the new list.
+ * Builds a visit's new checklist rows from the edited labels. A task whose text is unchanged (ignoring
+ * case and spacing) keeps its tick, even if it moved; new or reworded tasks start unticked, because
+ * nobody has confirmed doing them. Each old tick is used once, so a repeated task isn't ticked twice.
  */
 export function mergeChecklist(labels: string[], existing: ExistingItem[]): NewItem[] {
-  const untouched = { done: false, doneAt: null, doneById: null, doneByName: null };
-  // TODO(human): decide which ticks survive an edit of the list (see the Learn by Doing note).
-  void existing;
-  return labels.map((label, sortOrder) => ({ label, sortOrder, ...untouched }));
+  const norm = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();
+  const left = [...existing];
+  return labels.map((label, sortOrder) => {
+    const i = left.findIndex((e) => norm(e.label) === norm(label));
+    const old = i < 0 ? null : left.splice(i, 1)[0];
+    return { label, sortOrder, done: old?.done ?? false, doneAt: old?.doneAt ?? null, doneById: old?.doneById ?? null, doneByName: old?.doneByName ?? null };
+  });
 }
 
 export const sameLabels = (a: string[], b: string[]) => a.length === b.length && a.every((l, i) => l === b[i]);

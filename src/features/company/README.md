@@ -11,6 +11,9 @@ change is forced). Customer portal sign-in is not here: see `src/features/portal
 | File | Kind | What it does |
 |---|---|---|
 | `auth-actions.ts` | server actions ("use server") | Public staff auth: `signup` (new `Company` + first `User` in one transaction), `login` (throttled per email), `loginDemo(role)` (demo workspace, no password), `logout`, `setPublicLocale` (locale cookie for signed-out pages). |
+| `password-reset.ts` | server-only logic | `createResetToken` / `readResetToken`: encrypted one-hour links, nothing stored; single-use because they carry a fingerprint of the current password hash. |
+| `reset-actions.ts` | server actions ("use server") | `requestPasswordReset`, `resetPassword` (public, rate limited) for staff (`/forgot`, `/reset`) and, with a `slug`, portal customers (`/book/[slug]/forgot`, `/reset`). Always answers the same so accounts can't be discovered; the outbox never stores the link. Sign-in pages show the link only when email is configured. |
+| `reset-forms.tsx` | client component ("use client") | `ForgotForm`, `ResetForm`. |
 | `settings-actions.ts` | server actions ("use server") | Admin settings: `saveBusiness` (profile, logo, currency, timezone, tax, terms), `saveServiceType` / `deleteServiceType`, `saveAddOn` / `deleteAddOn`, `saveDiscounts`, `saveScheduling` (working hours, default duration, recurring horizon, default checklist), `saveLanguageSettings`, `saveAccount`, `completeOnboarding`. Any role: `setUserLocale`, `changePassword`, `signOutEverywhere`. |
 | `constants.ts` | pure logic (safe on client and server) | `CURRENCIES` and `TIMEZONES` offered by the settings and onboarding forms. |
 

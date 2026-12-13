@@ -13,11 +13,13 @@ export function I18nProvider({
   locale,
   messages,
   currency,
+  timeZone,
   children,
 }: {
   locale: Locale;
   messages: Messages;
   currency: string;
+  timeZone?: string;
   children: React.ReactNode;
 }) {
   const value = useMemo(
@@ -25,9 +27,9 @@ export function I18nProvider({
       locale,
       t: createTranslator(locale, messages),
       currency,
-      fmt: makeFormatters(locale, currency),
+      fmt: makeFormatters(locale, currency, timeZone),
     }),
-    [locale, messages, currency],
+    [locale, messages, currency, timeZone],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -175,7 +175,7 @@ export async function sendQuote(_: ActionResult | null, fd: FormData): Promise<A
   if (q.quoteRequestId && !q.approvedAt) return { ok: false, message: "qdoc.approveFirst" };
   if (!q.customer.email) return { ok: false, message: "email.noCustomerEmail" };
   const { makeFormatters } = await import("@/lib/format");
-  const fmt = makeFormatters(q.customer.locale, q.company.currency);
+  const fmt = makeFormatters(q.customer.locale, q.company.currency, q.company.timezone);
   const mail = emailText("quote", q.customer.locale, q.company, {
     name: q.customer.name,
     number: q.number,
