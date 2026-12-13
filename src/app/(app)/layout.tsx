@@ -20,7 +20,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     db.notification.count({ where: { companyId: ctx.companyId, audience: "ADMIN", readAt: null } }),
   ]);
   return (
-    <Providers locale={ctx.locale} messages={MESSAGES[ctx.locale]} currency={ctx.company.currency}>
+    <Providers locale={ctx.locale} messages={MESSAGES[ctx.locale]} currency={ctx.company.currency} timeZone={ctx.company.timezone}>
       <AppShell
         companyName={ctx.company.name}
         userName={ctx.user.name}

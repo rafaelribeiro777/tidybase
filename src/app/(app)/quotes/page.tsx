@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ExternalLink, FilePlus2, FileText, Inbox } from "lucide-react";
 import { db } from "@/lib/db";
+import { appUrl } from "@/lib/env";
 import { requireCtx } from "@/lib/context";
 import { BOOKING_TONES, QUOTE_TONES, describeRecurrence, quoteStatus } from "@/lib/status";
 import { Badge, Card, EmptyState, LinkButton, PageHeader, Table, Tabs, td, th, cn } from "@/components/ui";
@@ -19,7 +20,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
   const pendingCount = await db.bookingRequest.count({ where: { companyId: ctx.companyId, status: "PENDING" } });
   // Booking requests came from the earlier anonymous booking form; new requests arrive under Quote Requests.
   const hasBookings = tab === "requests" || (await db.bookingRequest.count({ where: { companyId: ctx.companyId } })) > 0;
-  const bookingUrl = `${process.env.APP_URL ?? ""}/book/${ctx.company.slug}`;
+  const bookingUrl = `${appUrl()}/book/${ctx.company.slug}`;
 
   return (
     <div>

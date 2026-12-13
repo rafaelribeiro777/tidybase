@@ -24,7 +24,7 @@ export const getMember = cache(async () => {
     cleanerId: user.cleanerId,
     locale,
     t: createTranslator(locale),
-    fmt: makeFormatters(locale, company.currency),
+    fmt: makeFormatters(locale, company.currency, company.timezone),
     today: todayIn(company.timezone),
   };
 });

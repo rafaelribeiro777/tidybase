@@ -17,7 +17,7 @@ export async function invoicePdf(companyId: string, id: string) {
   if (!inv) return null;
   const locale = inv.customer.locale;
   const t = createTranslator(locale);
-  const fmt = makeFormatters(locale, inv.company.currency);
+  const fmt = makeFormatters(locale, inv.company.currency, inv.company.timezone);
   const st = invoiceStatus(inv, todayIn(inv.company.timezone));
   const totals = [{ label: t("pdf.subtotal"), cents: inv.subtotalCents }];
   if (inv.discountCents) totals.push({ label: t("pdf.discount"), cents: -inv.discountCents });
@@ -57,7 +57,7 @@ export async function quotePdf(companyId: string, id: string) {
   if (!q) return null;
   const locale = q.customer.locale;
   const t = createTranslator(locale);
-  const fmt = makeFormatters(locale, q.company.currency);
+  const fmt = makeFormatters(locale, q.company.currency, q.company.timezone);
   const st = quoteStatus(q, todayIn(q.company.timezone));
   const totals: { label: string; cents: number; strong?: boolean }[] = [{ label: t("pdf.subtotal"), cents: q.subtotalCents }];
   if (q.discountCents) totals.push({ label: t("pdf.discount"), cents: -q.discountCents });

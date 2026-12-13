@@ -50,7 +50,7 @@ function wrap(text: string, font: PDFFont, size: number, maxWidth: number): stri
 
 export async function renderDocumentPdf(input: PdfDocInput): Promise<Uint8Array> {
   const t = createTranslator(input.locale);
-  const fmt = makeFormatters(input.locale, input.company.currency);
+  const fmt = makeFormatters(input.locale, input.company.currency, input.company.timezone);
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${t(input.kind === "invoice" ? "pdf.invoice" : "pdf.quote")} #${input.number} — ${input.company.name}`);
   pdf.setProducer("Tidybase");

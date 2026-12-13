@@ -16,7 +16,7 @@ export default async function OnboardingPage() {
   if (ctx.company.onboarded) redirect("/dashboard");
   const services = await db.serviceType.findMany({ where: { companyId: ctx.companyId }, orderBy: { sortOrder: "asc" } });
   return (
-    <Providers locale={ctx.locale} messages={MESSAGES[ctx.locale]} currency={ctx.company.currency}>
+    <Providers locale={ctx.locale} messages={MESSAGES[ctx.locale]} currency={ctx.company.currency} timeZone={ctx.company.timezone}>
       <div className="min-h-screen px-4 py-10">
         <div className="mx-auto max-w-2xl">
           <div className="mb-8 flex items-center gap-2 font-semibold text-gray-900">

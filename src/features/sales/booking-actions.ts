@@ -83,7 +83,7 @@ export async function sendBookingConfirmation(_: ActionResult | null, fd: FormDa
   const id = String(fd.get("id") || "");
   const r = await db.bookingRequest.findFirst({ where: { id, companyId: ctx.companyId }, include: { appointment: true } });
   if (!r?.appointment) return { ok: false, message: "common.notFound" };
-  const fmt = makeFormatters(r.locale, ctx.company.currency);
+  const fmt = makeFormatters(r.locale, ctx.company.currency, ctx.company.timezone);
   const mail = emailText("bookingConfirmed", r.locale, ctx.company, {
     name: r.name,
     date: fmt.date(r.appointment.date, "full"),

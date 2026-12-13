@@ -1,0 +1,55 @@
+# Render Blueprint: creates the Tidybase web server, its PostgreSQL database and a permanent disk.
+# Guide: DEPLOY.md. Render shows the price before anything is created.
+databases:
+  - name: tidybase-db
+    plan: basic-256mb
+    region: virginia
+    databaseName: tidybase
+    postgresMajorVersion: "17"
+    ipAllowList: [] # reachable only from Render's private network
+
+services:
+  - type: web
+    name: tidybase
+    runtime: node
+    plan: starter
+    region: virginia
+    branch: main
+    buildCommand: npm ci --include=dev && npm run build:production
+    preDeployCommand: npm run db:deploy
+    startCommand: npm start
+    healthCheckPath: /api/health
+    disk:
+      name: tidybase-files
+      mountPath: /var/data
+      sizeGB: 5
+    envVars:
+      - key: NODE_VERSION
+        value: 24.24.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tidybase-db
+          property: connectionString
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      # Encrypts home-access codes. Created once by Render. Save a copy: without it they can't be read.
+      - key: DATA_ENCRYPTION_KEY
+        generateValue: true
+      # Set by Render's edge network; visitors can't forge it. Used for rate limits.
+      - key: CLIENT_IP_HEADER
+        value: cf-connecting-ip
+      # Render asks for these when you create the Blueprint. All can be left empty and filled in later.
+      - key: APP_URL # only with your own domain, e.g. https://app.example.com
+        sync: false
+      - key: MAPBOX_TOKEN
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false

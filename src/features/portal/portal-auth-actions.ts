@@ -13,6 +13,8 @@ import { savePhoto } from "@/lib/storage";
 import { normalizePhone } from "@/features/portal/portal-constants";
 import { addressSchema, fail, formToObject, parseForm, zEmailOpt, zReq, type ActionResult } from "@/lib/validation";
 import { zLocale } from "@/lib/action-helpers";
+import { clientIp, rateLimited } from "@/lib/rate-limit";
+import { demoEnabled } from "@/lib/env";
 import { audit, notifyAdmins } from "@/features/messaging/notify";
 
 const zPhoneReq = z.preprocess(
@@ -28,18 +30,7 @@ const registerSchema = z.object({
   password: z.string().min(8, "validation.passwordLength").max(200),
 });
 
-const recent = new Map<string, number[]>();
-function rateLimited(key: string, max: number) {
-  const now = Date.now();
-  const list = (recent.get(key) ?? []).filter((t) => now - t < 3600_000);
-  list.push(now);
-  recent.set(key, list);
-  return list.length > max;
-}
-
-async function clientIp() {
-  return (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
-}
+const visitorIp = async () => clientIp(await headers());
 
 function safeNext(v: FormDataEntryValue | null) {
   const s = String(v || "");
@@ -64,7 +55,7 @@ export async function registerCustomer(_: ActionResult | null, fd: FormData): Pr
   const slug = String(fd.get("slug") || "");
   const company = await db.company.findUnique({ where: { slug } });
   if (!company || !company.bookingEnabled) return { ok: false, message: "bookings.unavailable" };
-  if (rateLimited(`reg:${company.id}:${await clientIp()}`, 10)) return { ok: false, message: "bookings.tooMany" };
+  if (rateLimited(`reg:${company.id}:${await visitorIp()}`, 10, 3600_000)) return { ok: false, message: "bookings.tooMany" };
 
   const p = parseForm(registerSchema, Object.fromEntries(fd));
   const a = parseForm(addressSchema, formToObject(fd, "a_"), "a_");
@@ -119,7 +110,7 @@ export async function registerCustomer(_: ActionResult | null, fd: FormData): Pr
     });
     return acc;
   });
-  await audit(company.id, { type: "CUSTOMER", id: account.id, name: d.name }, matchId ? "account.linkPending" : "account.created", { type: "customer", id: account.customerId }, {}, await clientIp());
+  await audit(company.id, { type: "CUSTOMER", id: account.id, name: d.name }, matchId ? "account.linkPending" : "account.created", { type: "customer", id: account.customerId }, {}, await visitorIp());
   await notifyAdmins(company.id, matchId ? "accountLinkPending" : "newCustomer", { name: d.name }, `/customers/${account.customerId}`);
   await createCustomerSession(account.id, company.slug);
   (await cookies()).set(LOCALE_COOKIE, d.locale, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
@@ -136,7 +127,7 @@ export async function loginCustomer(_: ActionResult | null, fd: FormData): Promi
   if (!p.success) return fail(p.errors);
   const login = p.data.login.trim().toLowerCase();
   const key = `c:${company.id}:${login}`;
-  if (tooManyAttempts(key)) return { ok: false, message: "auth.tooManyAttempts" };
+  if (tooManyAttempts(key) || rateLimited(`login:${await visitorIp()}`, 60, 15 * 60_000)) return { ok: false, message: "auth.tooManyAttempts" };
   const account = login.includes("@")
     ? await db.customerAccount.findFirst({ where: { companyId: company.id, email: login } })
     : await db.customerAccount.findUnique({ where: { companyId_phone: { companyId: company.id, phone: normalizePhone(login) } } });
@@ -157,6 +148,7 @@ export async function loginCustomer(_: ActionResult | null, fd: FormData): Promi
  * Only for the company whose login page posted it (`slug`), and only if that company is a demo.
  */
 export async function loginDemoCustomer(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  if (!demoEnabled()) return { ok: false, message: "common.notFound" };
   const company = { slug: String(fd.get("slug") || ""), isDemo: true };
   const acc =
     (await db.customerAccount.findFirst({ where: { company, email: "emily@example.com", active: true }, include: { company: true } })) ??

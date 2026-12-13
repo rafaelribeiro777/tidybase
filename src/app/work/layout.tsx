@@ -13,7 +13,7 @@ export default async function WorkLayout({ children }: { children: React.ReactNo
   const unread = (await unreadCount(m)) + (await staffCustomerUnread(m));
   const training = await openTrainingCount(m.cleanerId);
   return (
-    <Providers locale={m.locale} messages={MESSAGES[m.locale]} currency={m.company.currency}>
+    <Providers locale={m.locale} messages={MESSAGES[m.locale]} currency={m.company.currency} timeZone={m.company.timezone}>
       <WorkShell companyName={m.company.name} userName={m.user.name} roleLabel={m.t(`roles.${m.role}`)} unread={unread} training={training} isDemo={m.company.isDemo}>
         {children}
       </WorkShell>

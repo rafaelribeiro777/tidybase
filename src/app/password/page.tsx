@@ -12,7 +12,7 @@ export default async function ForcedPasswordPage() {
   const m = await requireMember({ allowPasswordChange: true });
   if (!m.user.mustChangePassword) redirect(homePath(m.role));
   return (
-    <Providers locale={m.locale} messages={MESSAGES[m.locale]} currency={m.company.currency}>
+    <Providers locale={m.locale} messages={MESSAGES[m.locale]} currency={m.company.currency} timeZone={m.company.timezone}>
       <div className="flex min-h-screen items-start justify-center px-4 pt-16">
         <div className="w-full max-w-xl">
           <div className="mb-6 flex items-center gap-3">

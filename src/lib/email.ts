@@ -15,6 +15,8 @@ export async function sendEmail(opts: {
   to: string;
   subject: string;
   text: string;
+  /** Stored in the outbox instead of `text` when the message contains a secret link. */
+  logText?: string;
   replyTo?: string | null;
   fromName?: string;
   attachments?: Attachment[];
@@ -51,7 +53,7 @@ export async function sendEmail(opts: {
       companyId: opts.companyId,
       to: opts.to,
       subject: opts.subject,
-      body: opts.text,
+      body: opts.logText ?? opts.text,
       status,
       error,
       relatedType: opts.relatedType,

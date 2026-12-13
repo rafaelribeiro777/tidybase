@@ -4,7 +4,7 @@ Next.js App Router screens and API handlers. The folder path is the URL: `(app)`
 
 ## How access works
 
-- `src/middleware.ts` only checks that a cookie exists. Public prefixes (`/login`, `/signup`, `/book`, `/api/files`, `/api/geocode`, `/api/public`, `/api/portal`, `/_next`, `/favicon`, matched with `startsWith`) pass; `/portal` needs `tb_customer` (else redirect to `/book/<tb_portal slug>/login` or `/login`); everything else needs `tb_session` (else redirect to `/login`).
+- `src/middleware.ts` only checks that a cookie exists. Public prefixes (`/login`, `/signup`, `/forgot`, `/reset`, `/api/health`, `/book`, `/api/files`, `/api/geocode`, `/api/public`, `/api/portal`, `/_next`, `/favicon`, matched with `startsWith`) pass; `/portal` needs `tb_customer` (else redirect to `/book/<tb_portal slug>/login` or `/login`); everything else needs `tb_session` (else redirect to `/login`).
 - Real checks happen in the layouts, in each non-public page (and its `generateMetadata`) and in each API handler: `requireCtx` / `requireMember` / `requireWorker` / `getCtx` / `getMember` from `src/lib/context.ts`, and `requireCustomer` / `getCustomer` from `src/features/portal/customer-auth.ts`. A layout's guard does not protect the server actions a page calls; each action guards itself.
 - The root `layout.tsx` sets the font, `globals.css`, the title template and `<html lang>`, but no providers; each area mounts `Providers` (`src/components/providers.tsx`) itself. `/` (`page.tsx`) redirects a signed-in staff member to `homePath(role)`, anyone else to `/login`.
 
@@ -99,6 +99,7 @@ Handlers answer 401/403/404 instead of redirecting (but without any `tb_session`
 | `/api/photos/[id]` | `api/photos/[id]` | Staff (`getMember` + `scopeOf(role, "checklistsPhotos")` + `assertJobAccess`) | jobs |
 | `/api/training/files/[versionId]/[itemId]` | `api/training/files/[versionId]/[itemId]` | Staff (`getMember`): admins of the company, or a worker assigned that version | training |
 | `/api/files/[...key]` | `api/files/[...key]` | Public: company logos only (`readFile` key pattern) | none (`src/lib/storage.ts`) |
+| `/api/health` | `api/health` | Public: `{ ok }`, 503 when the database is unreachable | none |
 | `/api/geocode?q=&country=` | `api/geocode` | Public, no session check; 100 lookups per 10 minutes per IP (429 above) | customers |
 | `/api/portal/photos/[id]` | `api/portal/photos/[id]` | Admin of the company (`getCtx`) or the customer (`getCustomer` + `requestScope`) | portal |
 | `/api/portal/avatar/[accountId]` | `api/portal/avatar/[accountId]` | The account's customer (`getCustomer`) or an admin of the company (`getCtx`) | portal |

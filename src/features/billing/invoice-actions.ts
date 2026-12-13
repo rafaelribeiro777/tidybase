@@ -69,10 +69,19 @@ export async function saveInvoice(_: ActionResult | null, fd: FormData): Promise
     if (!inv) return { ok: false, message: "common.notFound" };
     if (inv.status === "PAID" || inv.status === "CANCELLED") return { ok: false, message: "invoices.locked" };
     if (tot.total < inv.paidCents) return fail({ items: "invoices.totalBelowPaid" });
-    await db.$transaction([
-      db.invoiceItem.deleteMany({ where: { invoiceId: id } }),
-      db.invoice.update({ where: { id }, data: { ...data, items: { create: itemRows } } }),
-    ]);
+    // The conditions are re-checked in the write itself, so a payment or cancellation recorded a moment
+    // ago is never overruled. It also locks the invoice until its items are replaced.
+    const saved = await db.$transaction(async (tx) => {
+      const res = await tx.invoice.updateMany({
+        where: { id, companyId: ctx.companyId, status: { notIn: ["PAID", "CANCELLED"] }, paidCents: { lte: tot.total } },
+        data,
+      });
+      if (!res.count) return false;
+      await tx.invoiceItem.deleteMany({ where: { invoiceId: id } });
+      await tx.invoiceItem.createMany({ data: itemRows.map((r) => ({ ...r, invoiceId: id })) });
+      return true;
+    });
+    if (!saved) return { ok: false, message: "invoices.changedMeanwhile" };
     refresh(id);
     redirect(withToast(`/invoices/${id}`, "invoices.saved"));
   }
@@ -95,7 +104,7 @@ export async function sendInvoice(_: ActionResult | null, fd: FormData): Promise
   const inv = doc.invoice;
   if (inv.status === "CANCELLED") return { ok: false, message: "invoices.locked" };
   if (!inv.customer.email) return { ok: false, message: "email.noCustomerEmail" };
-  const fmt = makeFormatters(inv.customer.locale, inv.company.currency);
+  const fmt = makeFormatters(inv.customer.locale, inv.company.currency, inv.company.timezone);
   const mail = emailText("invoice", inv.customer.locale, inv.company, {
     name: inv.customer.name,
     number: inv.number,
@@ -213,7 +222,9 @@ export async function cancelInvoice(_: ActionResult | null, fd: FormData): Promi
   const inv = await db.invoice.findFirst({ where: { id, companyId: ctx.companyId } });
   if (!inv) return { ok: false, message: "common.notFound" };
   if (inv.paidCents > 0) return { ok: false, message: "invoices.hasPayments" };
-  await db.invoice.update({ where: { id }, data: { status: "CANCELLED" } });
+  // Re-checked in the write: a payment recorded at the same moment wins.
+  const res = await db.invoice.updateMany({ where: { id, companyId: ctx.companyId, paidCents: 0 }, data: { status: "CANCELLED" } });
+  if (!res.count) return { ok: false, message: "invoices.hasPayments" };
   refresh(id);
   return { ok: true, message: "invoices.cancelled" };
 }

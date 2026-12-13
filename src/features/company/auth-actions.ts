@@ -1,7 +1,7 @@
 "use server";
 
 import crypto from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -19,6 +19,8 @@ import { LOCALE_COOKIE, isLocale } from "@/lib/i18n/config";
 import { createTranslator } from "@/lib/i18n/translate";
 import { fail, parseForm, zEmailReq, zReq, type ActionResult } from "@/lib/validation";
 import { ROLES, homePath } from "@/lib/permissions";
+import { clientIp, rateLimited } from "@/lib/rate-limit";
+import { demoEnabled } from "@/lib/env";
 
 const signupSchema = z.object({
   name: zReq(100),
@@ -42,6 +44,7 @@ function slugify(s: string) {
 export async function signup(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const p = parseForm(signupSchema, Object.fromEntries(fd));
   if (!p.success) return fail(p.errors);
+  if (rateLimited(`signup:${clientIp(await headers())}`, 5, 15 * 60_000)) return { ok: false, message: "auth.tooManyAttempts" };
   const email = p.data.email.toLowerCase();
   if (await db.user.findUnique({ where: { email } })) return fail({ email: "validation.emailTaken" });
 
@@ -95,7 +98,7 @@ export async function login(_: ActionResult | null, fd: FormData): Promise<Actio
   const p = parseForm(loginSchema, Object.fromEntries(fd));
   if (!p.success) return fail(p.errors);
   const email = p.data.email.toLowerCase();
-  if (tooManyAttempts(email)) return { ok: false, message: "auth.tooManyAttempts" };
+  if (tooManyAttempts(email) || rateLimited(`login:${clientIp(await headers())}`, 60, 15 * 60_000)) return { ok: false, message: "auth.tooManyAttempts" };
   const user = await db.user.findUnique({ where: { email } });
   if (!user || !(await verifyPassword(p.data.password, user.passwordHash))) {
     recordFailedAttempt(email);
@@ -113,6 +116,7 @@ export async function login(_: ActionResult | null, fd: FormData): Promise<Actio
  * accounts, so each access level can be tried. Never touches real data.
  */
 export async function loginDemo(role: string = "OWNER"): Promise<ActionResult> {
+  if (!demoEnabled()) return { ok: false, message: "common.notFound" };
   const r = (ROLES as readonly string[]).includes(role) ? role : "OWNER";
   const demo = await db.company.findFirst({ where: { isDemo: true }, include: { users: { where: { role: r, active: true }, take: 1 } } });
   const user = demo?.users[0];

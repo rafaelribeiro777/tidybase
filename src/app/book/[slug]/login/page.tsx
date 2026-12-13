@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { getPublicLocale } from "@/lib/context";
 import { createTranslator } from "@/lib/i18n/translate";
+import { emailConfigured } from "@/lib/email";
+import { demoEnabled } from "@/lib/env";
 import { CustomerLoginForm } from "./login-form";
 
 export async function generateMetadata() {
@@ -21,7 +23,7 @@ export default async function CustomerLoginPage({ params, searchParams }: { para
       <h1 className="text-2xl font-semibold tracking-tight text-gray-900">{t("portal.auth.loginTitle")}</h1>
       <p className="mt-1 text-sm text-gray-600">{t("portal.auth.loginSubtitle", { company: company.name })}</p>
       <div className="mt-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-soft sm:p-6">
-        <CustomerLoginForm slug={company.slug} next={next?.startsWith("/portal") ? next : "/portal"} demo={company.isDemo} />
+        <CustomerLoginForm canReset={emailConfigured()} slug={company.slug} next={next?.startsWith("/portal") ? next : "/portal"} demo={company.isDemo && demoEnabled()} />
       </div>
       <p className="mt-6 text-center text-sm text-gray-600">
         {t("portal.auth.noAccount")}{" "}

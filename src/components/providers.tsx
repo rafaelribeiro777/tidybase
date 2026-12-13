@@ -9,15 +9,17 @@ export function Providers({
   locale,
   messages,
   currency,
+  timeZone,
   children,
 }: {
   locale: Locale;
   messages: Messages;
   currency: string;
+  timeZone?: string;
   children: React.ReactNode;
 }) {
   return (
-    <I18nProvider locale={locale} messages={messages} currency={currency}>
+    <I18nProvider locale={locale} messages={messages} currency={currency} timeZone={timeZone}>
       <ToastProvider>
         <Suspense fallback={null}>
           <FlashToast />

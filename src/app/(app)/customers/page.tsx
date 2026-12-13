@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Search, UserPlus, Users } from "lucide-react";
-import { db } from "@/lib/db";
+import { containsText, db } from "@/lib/db";
 import { requireCtx } from "@/lib/context";
 import { formatAddress } from "@/features/customers/geocode";
 import { LOCALE_NAMES, toLocale } from "@/lib/i18n/config";
@@ -28,10 +28,10 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
         ...(q
           ? {
               OR: [
-                { name: { contains: q } },
-                { email: { contains: q } },
-                { phone: { contains: q } },
-                { properties: { some: { OR: [{ street: { contains: q } }, { city: { contains: q } }, { zip: { contains: q } }] } } },
+                { name: containsText(q) },
+                { email: containsText(q) },
+                { phone: containsText(q) },
+                { properties: { some: { OR: [{ street: containsText(q) }, { city: containsText(q) }, { zip: containsText(q) }] } } },
               ],
             }
           : {}),

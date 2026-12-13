@@ -25,6 +25,7 @@ const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const pick = <T,>(a: T[]) => a[Math.floor(rand() * a.length)];
 
 async function main() {
+  if (process.env.NODE_ENV === "production" && process.env.DEMO_ENABLED !== "true") throw new Error("The demo workspace is disabled on live sites.");
   const old = await db.company.findMany({ where: { isDemo: true } });
   for (const c of old) await db.company.delete({ where: { id: c.id } });
 

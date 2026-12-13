@@ -26,7 +26,7 @@ export async function loadInvoiceCustomers(ctx: Ctx, includeAppointmentId?: stri
   });
   return customers.map((c) => {
     const t = createTranslator(c.locale);
-    const fmt = makeFormatters(c.locale, ctx.company.currency);
+    const fmt = makeFormatters(c.locale, ctx.company.currency, ctx.company.timezone);
     return {
       id: c.id,
       name: c.name,

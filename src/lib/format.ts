@@ -7,8 +7,15 @@ function parseDate(d: string) {
   return new Date(Date.UTC(y, (m || 1) - 1, dd || 1, 12));
 }
 
-export function makeFormatters(locale: string, currency: string) {
+/** `timeZone` is the company's: without it, timestamps would show the server's (or browser's) clock. */
+export function makeFormatters(locale: string, currency: string, timeZone?: string) {
   const tag = LOCALE_TAGS[toLocale(locale)];
+  let stamp: Intl.DateTimeFormat;
+  try {
+    stamp = new Intl.DateTimeFormat(tag, { dateStyle: "medium", timeStyle: "short", timeZone });
+  } catch {
+    stamp = new Intl.DateTimeFormat(tag, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
+  }
   const money = new Intl.NumberFormat(tag, { style: "currency", currency });
   return {
     money: (cents: number | null | undefined) => (cents == null ? "—" : money.format(cents / 100)),
@@ -36,7 +43,8 @@ export function makeFormatters(locale: string, currency: string) {
         new Date(Date.UTC(2000, 0, 1, h, m)),
       );
     },
-    dateTime: (d: Date) => new Intl.DateTimeFormat(tag, { dateStyle: "medium", timeStyle: "short" }).format(d),
+    /** A real timestamp → date and time in the company's time zone. */
+    dateTime: (d: Date) => stamp.format(d),
   };
 }
 
