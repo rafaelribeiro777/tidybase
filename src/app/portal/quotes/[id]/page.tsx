@@ -58,7 +58,7 @@ export default async function MyQuoteRequestPage({ params, searchParams }: { par
       <ol className="grid grid-cols-4 gap-2">
         {timeline.map((s) => (
           <li key={s.key} className="text-center">
-            <span className={`mx-auto flex h-8 w-8 items-center justify-center rounded-full ${s.done ? "bg-brand-600 text-white" : "bg-gray-200 text-gray-500"}`}>
+            <span className={`mx-auto flex h-8 w-8 items-center justify-center rounded-full ${s.done ? "bg-ink text-brand-500" : "bg-gray-200 text-gray-500"}`}>
               {s.done ? <CheckCircle2 className="h-4 w-4" /> : <Clock className="h-4 w-4" />}
             </span>
             <span className="mt-1 block text-[11px] leading-tight text-gray-600 sm:text-xs">{t(`portal.quote.timeline.${s.key}`)}</span>
@@ -175,11 +175,11 @@ export default async function MyQuoteRequestPage({ params, searchParams }: { par
         <Card
           title={
             <span className="flex items-center gap-2">
-              {est.source === "AI" && <Bot className="h-4 w-4 text-violet-600" />} {t("portal.quote.prelimTitle")}
+              {est.source === "AI" && <Bot className="h-4 w-4 text-brand-600" />} {t("portal.quote.prelimTitle")}
             </span>
           }
         >
-          <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{t("portal.quote.prelimWarning", { company: company.name })}</p>
+          <p className="mb-4 rounded-lg border border-orange-200 bg-orange-50 p-3 text-sm text-orange-900">{t("portal.quote.prelimWarning", { company: company.name })}</p>
           {est.customerMessage && <p className="mb-4 whitespace-pre-line text-sm text-gray-700">{est.customerMessage}</p>}
           <table className="w-full text-sm">
             <tbody>
@@ -203,7 +203,7 @@ export default async function MyQuoteRequestPage({ params, searchParams }: { par
               <span className="tabular-nums">{fmt.money(est.totalCents)}</span>
             </div>
           </div>
-          {est.source === "AI" && <p className="mt-3 text-xs text-violet-700">{t("portal.quote.prelimAi")}</p>}
+          {est.source === "AI" && <p className="mt-3 text-xs text-brand-700">{t("portal.quote.prelimAi")}</p>}
         </Card>
       )}
 

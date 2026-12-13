@@ -76,7 +76,7 @@ function PropertyForm({ p, geocoding, onDone }: { p?: Prop; geocoding: boolean; 
       className="space-y-4 rounded-xl border border-gray-200 bg-gray-50 p-4"
     >
       {p && <input type="hidden" name="id" value={p.id} />}
-      {p && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">{t("portal.profile.addressChangeWarning")}</p>}
+      {p && <p className="rounded-lg bg-orange-50 px-3 py-2 text-xs text-orange-900">{t("portal.profile.addressChangeWarning")}</p>}
       <Input name="label" label={t("portal.profile.addressLabel")} placeholder={t("portal.profile.addressLabelPlaceholder")} defaultValue={p?.label ?? ""} />
       <AddressFields prefix="a_" geocoding={geocoding} defaults={p ? { street: p.street, unit: p.unit, city: p.city, state: p.state, zip: p.zip, country: p.country } : undefined} />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">

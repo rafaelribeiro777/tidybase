@@ -17,15 +17,15 @@ export function HomeAccessCard({ data, hidden, t }: { data: HomeAccessData | nul
   const fields = HOME_ACCESS_FIELDS.filter((f) => data?.[f]);
   if (!fields.length) return null;
   return (
-    <section className="overflow-hidden rounded-xl border-2 border-amber-300 bg-amber-50 shadow-soft">
-      <header className="flex items-center gap-2 border-b border-amber-200 px-5 py-3">
-        <KeyRound className="h-5 w-5 text-amber-700" />
-        <h2 className="text-sm font-semibold text-amber-950">{t("portal.access.title")}</h2>
+    <section className="overflow-hidden rounded-xl border-2 border-orange-300 bg-orange-50 shadow-soft">
+      <header className="flex items-center gap-2 border-b border-orange-200 px-5 py-3">
+        <KeyRound className="h-5 w-5 text-orange-700" />
+        <h2 className="text-sm font-semibold text-orange-950">{t("portal.access.title")}</h2>
       </header>
       <dl className="grid gap-x-6 gap-y-3 p-5 sm:grid-cols-2">
         {fields.map((f) => (
           <div key={f} className={f === "entry" || f === "other" ? "sm:col-span-2" : undefined}>
-            <dt className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-amber-800">
+            <dt className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-orange-800">
               {SENSITIVE_ACCESS_FIELDS.includes(f) && <Lock className="h-3 w-3" />}
               {t(`portal.access.fields.${f}`)}
             </dt>
@@ -33,7 +33,7 @@ export function HomeAccessCard({ data, hidden, t }: { data: HomeAccessData | nul
           </div>
         ))}
       </dl>
-      <p className="border-t border-amber-200 px-5 py-2 text-[11px] text-amber-800">{t("work.accessConfidential")}</p>
+      <p className="border-t border-orange-200 px-5 py-2 text-[11px] text-orange-800">{t("work.accessConfidential")}</p>
     </section>
   );
 }

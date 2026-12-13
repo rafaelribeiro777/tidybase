@@ -88,7 +88,7 @@ export function RouteBoard({
             {j.customerName}
           </Link>
           <p className="flex items-center gap-1 truncate text-xs text-gray-500">
-            {(j.lat == null || j.lng == null) && <MapPinOff className="h-3 w-3 shrink-0 text-amber-600" aria-label={t("routes.noLocation")} />}
+            {(j.lat == null || j.lng == null) && <MapPinOff className="h-3 w-3 shrink-0 text-orange-600" aria-label={t("routes.noLocation")} />}
             {j.address}
           </p>
           {j.employees.length > 0 && <p className="text-xs text-gray-500">{t("routes.crew", { names: j.employees.join(", ") })}</p>}
@@ -203,7 +203,7 @@ export function RouteBoard({
       ) : (
         <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
           {unassigned.length > 0 && (
-            <Card title={<span className="flex items-center gap-2 text-amber-800"><AlertTriangle className="h-4 w-4" /> {t("routes.unassigned", { count: unassigned.length })}</span>}>
+            <Card title={<span className="flex items-center gap-2 text-orange-800"><AlertTriangle className="h-4 w-4" /> {t("routes.unassigned", { count: unassigned.length })}</span>}>
               <div className="space-y-2">
                 {unassigned.map((j) => (
                   <JobCard key={j.id} j={j} />
@@ -249,7 +249,7 @@ export function RouteBoard({
                           <p
                             className={cn(
                               "flex items-center gap-1.5 py-1 pl-3 text-xs",
-                              leg.overlap ? "font-medium text-red-700" : leg.short ? "text-amber-700" : "text-gray-500",
+                              leg.overlap ? "font-medium text-red-700" : leg.short ? "text-orange-700" : "text-gray-500",
                             )}
                           >
                             {leg.overlap || leg.short ? <AlertTriangle className="h-3.5 w-3.5" /> : <Car className="h-3.5 w-3.5" />}

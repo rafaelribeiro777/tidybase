@@ -67,14 +67,14 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
       />
 
       {inv.paymentSubmissions.map((s) => (
-        <div key={s.id} className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+        <div key={s.id} className="mb-4 rounded-xl border border-orange-300 bg-orange-50 p-4 text-sm text-orange-950">
           <p className="font-semibold">{t("cadmin.payment.title", { amount: fmt.money(s.amountCents), method: s.methodKind === "ZELLE" ? "Zelle" : s.methodLabel })}</p>
           <p className="mt-1">
             {t("cadmin.payment.sentOn", { date: fmt.date(s.sentOn) })}
             {s.reference && ` · ${t("portal.payments.reference")}: ${s.reference}`}
           </p>
           {s.note && <p className="mt-1 whitespace-pre-line">“{s.note}”</p>}
-          <p className="mt-1 text-xs text-amber-800">{t("cadmin.payment.checkFirst")}</p>
+          <p className="mt-1 text-xs text-orange-800">{t("cadmin.payment.checkFirst")}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <ActionButton action={reviewPaymentSubmission} fields={{ id: s.id, decision: "CONFIRM" }} variant="primary" icon={<CheckCheck className="h-4 w-4" />} confirm={t("cadmin.payment.confirmQuestion", { amount: fmt.money(s.amountCents) })}>
               {t("cadmin.payment.confirm")}

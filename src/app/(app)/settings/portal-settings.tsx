@@ -25,7 +25,7 @@ export function QuoteSettingsForm({
       <Card
         title={
           <span className="flex items-center gap-2">
-            <Bot className="h-4 w-4 text-violet-600" /> {t("pset.ai.title")}
+            <Bot className="h-4 w-4 text-brand-600" /> {t("pset.ai.title")}
           </span>
         }
         actions={<Badge tone={aiConnected ? "green" : "gray"}>{aiConnected ? t("pset.ai.connected") : t("pset.ai.notConnected")}</Badge>}

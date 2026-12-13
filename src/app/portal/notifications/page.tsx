@@ -35,7 +35,7 @@ export default async function MyNotificationsPage() {
                     {r.title}
                   </p>
                   <p className="mt-0.5 text-sm text-gray-600">{r.body}</p>
-                  <p className="mt-1 text-xs text-gray-400">{fmt.dateTime(n.createdAt)}</p>
+                  <p className="mt-1 text-xs text-gray-500">{fmt.dateTime(n.createdAt)}</p>
                 </Link>
               </li>
             );

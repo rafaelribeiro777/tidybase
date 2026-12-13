@@ -50,7 +50,7 @@ export default async function TrainingCoursePage({ params }: { params: Promise<{
           <span className="flex flex-wrap items-center gap-3">
             {course.title}
             <Badge>v{course.currentVersion}</Badge>
-            {course.onboardingItems.length > 0 && <Badge tone="violet">{t("training.inOnboarding")}</Badge>}
+            {course.onboardingItems.length > 0 && <Badge tone="ink">{t("training.inOnboarding")}</Badge>}
             {!course.active && <Badge tone="gray">{t("training.archived")}</Badge>}
           </span>
         }

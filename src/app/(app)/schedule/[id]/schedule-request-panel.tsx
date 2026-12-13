@@ -16,9 +16,9 @@ export function ScheduleRequestPanel({ req, editHref }: { req: Req; editHref: st
   const router = useRouter();
   const [declining, setDeclining] = useState(false);
   return (
-    <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+    <div className="rounded-xl border border-orange-300 bg-orange-50 p-4 text-sm text-orange-950">
       <p className="font-semibold">{t(`cadmin.schedule.kind.${req.kind}`)}</p>
-      <p className="text-xs text-amber-800">{fmt.dateTime(new Date(req.createdAt))}</p>
+      <p className="text-xs text-orange-800">{fmt.dateTime(new Date(req.createdAt))}</p>
       {req.preferredDate && (
         <p className="mt-2">
           {t("portal.schedule.preferred")}: <strong>{fmt.date(req.preferredDate, "full")}</strong>

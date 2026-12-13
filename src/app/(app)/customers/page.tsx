@@ -70,7 +70,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
             name="q"
             defaultValue={q}
             placeholder={t("customers.searchPlaceholder")}
-            className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+            className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm shadow-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
           />
         </div>
         <select name="service" defaultValue={serviceTypeId} className="rounded-lg border border-gray-300 bg-white py-2 pl-3 pr-8 text-sm" aria-label={t("appointments.service")}>
@@ -129,14 +129,14 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                   <td className={`${td} hidden lg:table-cell`}>
                     <span className="text-gray-700">{c.serviceType?.name ?? "—"}</span>
                     {c.series.length > 0 && (
-                      <Badge tone="violet" className="ml-2">
+                      <Badge tone="ink" className="ml-2">
                         {t("appointments.recurring")}
                       </Badge>
                     )}
                   </td>
                   <td className={`${td} hidden text-gray-600 sm:table-cell`}>{nextVisit.get(c.id) ? fmt.date(nextVisit.get(c.id)!) : "—"}</td>
                   <td className={`${td} text-right tabular-nums`}>
-                    {balance.get(c.id) ? <span className="font-medium text-amber-700">{fmt.money(balance.get(c.id))}</span> : <span className="text-gray-400">—</span>}
+                    {balance.get(c.id) ? <span className="font-medium text-orange-700">{fmt.money(balance.get(c.id))}</span> : <span className="text-gray-400">—</span>}
                   </td>
                 </tr>
               ))}

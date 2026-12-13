@@ -11,7 +11,7 @@ export async function generateMetadata() {
   return { title: t("work.nav.training") };
 }
 
-const TONES = { ASSIGNED: "blue", IN_PROGRESS: "amber", COMPLETED: "green", OVERDUE: "red" } as const;
+const TONES = { ASSIGNED: "gold", IN_PROGRESS: "orange", COMPLETED: "green", OVERDUE: "red" } as const;
 
 // A team member's own training only (scoped by their worker profile).
 export default async function MyTrainingPage() {

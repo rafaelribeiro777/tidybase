@@ -33,9 +33,9 @@ export function VisitChecklist({
     </span>
   );
   const badge = customized ? (
-    <Badge tone="blue">{t("appointments.checklistCustom")}</Badge>
+    <Badge tone="gold">{t("appointments.checklistCustom")}</Badge>
   ) : outdated ? (
-    <Badge tone="amber">{t("appointments.checklistOutdated")}</Badge>
+    <Badge tone="orange">{t("appointments.checklistOutdated")}</Badge>
   ) : (
     <Badge tone="gray">{t("appointments.checklistDefault")}</Badge>
   );
@@ -67,7 +67,7 @@ export function VisitChecklist({
           hint={t("appointments.checklistHint")}
           aria-label={t("appointments.checklistTitle")}
         />
-        {doneCount > 0 && <p className="mt-2 text-xs text-amber-700">{t("appointments.checklistTicked", { count: doneCount })}</p>}
+        {doneCount > 0 && <p className="mt-2 text-xs text-orange-700">{t("appointments.checklistTicked", { count: doneCount })}</p>}
         <div className="mt-3 flex justify-end">
           <SubmitButton icon={<Save className="h-4 w-4" />}>{t("appointments.checklistSave")}</SubmitButton>
         </div>

@@ -60,7 +60,7 @@ export default async function TrainingCoursesPage() {
                           </Link>
                           <span className="mt-0.5 flex flex-wrap gap-1">
                             <Badge>v{c.currentVersion}</Badge>
-                            {c.onboardingItems.length > 0 && <Badge tone="violet">{t("training.inOnboarding")}</Badge>}
+                            {c.onboardingItems.length > 0 && <Badge tone="ink">{t("training.inOnboarding")}</Badge>}
                             {!c.active && <Badge tone="gray">{t("training.archived")}</Badge>}
                           </span>
                         </td>

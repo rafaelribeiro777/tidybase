@@ -33,9 +33,10 @@ function clean(s: string) {
 
 function wrap(text: string, font: PDFFont, size: number, maxWidth: number): string[] {
   const lines: string[] = [];
-  for (const para of clean(text.replace(/\r/g, "")).split("\n")) {
+  // Split first: clean() would turn the line breaks themselves into "?".
+  for (const para of text.replace(/\r/g, "").split("\n")) {
     let line = "";
-    for (const word of para.split(" ")) {
+    for (const word of clean(para).split(" ")) {
       const test = line ? `${line} ${word}` : word;
       if (font.widthOfTextAtSize(test, size) <= maxWidth) line = test;
       else {
@@ -56,10 +57,10 @@ export async function renderDocumentPdf(input: PdfDocInput): Promise<Uint8Array>
   pdf.setProducer("Tidybase");
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const ink = rgb(0.09, 0.11, 0.15);
-  const muted = rgb(0.42, 0.45, 0.5);
-  const line = rgb(0.88, 0.9, 0.92);
-  const accent = rgb(0.05, 0.54, 0.42);
+  const ink = rgb(0.082, 0.071, 0.051);
+  const muted = rgb(0.424, 0.392, 0.329);
+  const line = rgb(0.902, 0.878, 0.827);
+  const accent = rgb(0.486, 0.353, 0.078) /* brand-700 */;
 
   const W = 612;
   const H = 792;
@@ -147,7 +148,7 @@ export async function renderDocumentPdf(input: PdfDocInput): Promise<Uint8Array>
   const colPrice = W - M - 95;
   const colAmt = W - M;
   const drawHeader = () => {
-    page.drawRectangle({ x: M, y: y - 6, width: W - 2 * M, height: 20, color: rgb(0.96, 0.97, 0.98) });
+    page.drawRectangle({ x: M, y: y - 6, width: W - 2 * M, height: 20, color: rgb(0.965, 0.953, 0.922) });
     text(t("pdf.description"), M + 8, y, { size: 9, f: bold, color: muted });
     rightText(t("pdf.qty"), colQty, y, { size: 9, f: bold, color: muted });
     rightText(t("pdf.unitPrice"), colPrice, y, { size: 9, f: bold, color: muted });

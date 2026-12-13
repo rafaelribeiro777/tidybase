@@ -4,16 +4,23 @@
 
 :root {
   color-scheme: light;
+  /* Checkboxes, radios and date pickers: black instead of the browser's blue. */
+  accent-color: #15120d;
 }
 
 html,
 body {
-  background: #f7f8fa;
-  color: #111827;
+  background: #f6f3eb;
+  color: #1a1712;
 }
 
 body {
   -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: #efddb2;
+  color: #15120d;
 }
 
 @media print {

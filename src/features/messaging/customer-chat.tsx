@@ -82,7 +82,7 @@ export function CustomerChat({
           const label = m.sender === "CUSTOMER" ? (viewer === "customer" ? t("portal.thread.you") : counterpartLabel) : `${m.senderName ?? ""}${m.sender === "SUPERVISOR" ? ` · ${t("roles.SUPERVISOR")}` : ""}`;
           return (
             <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
-              <div className={cn("max-w-[85%] rounded-2xl px-3.5 py-2 text-sm", mine ? "bg-brand-600 text-white" : "bg-gray-100 text-gray-900")}>
+              <div className={cn("max-w-[85%] rounded-2xl px-3.5 py-2 text-sm", mine ? "bg-ink text-white" : "bg-gray-100 text-gray-900")}>
                 <p className={cn("mb-0.5 text-[11px] font-medium", mine ? "text-brand-100" : "text-gray-500")}>{label}</p>
                 <TranslatedBody body={m.body} translation={m.translation} mine={mine} />
                 {m.hasAttachment && (
@@ -122,7 +122,7 @@ export function CustomerChat({
               autoFocus={viewer === "customer" && messages.length === 0}
               placeholder={t("messages.placeholder")}
               aria-label={t("messages.placeholder")}
-              className="block w-full resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+              className="block w-full resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
             />
             <FieldError name="body" />
           </div>

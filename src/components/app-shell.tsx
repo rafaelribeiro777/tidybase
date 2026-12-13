@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Bell, CalendarDays, ClipboardList, FileText, LayoutDashboard, LogOut, Menu, MessageSquare, Receipt, Settings, ShoppingCart, Sparkles, Users, UsersRound, X } from "lucide-react";
+import { Bell, CalendarDays, ClipboardList, FileText, LayoutDashboard, LogOut, Menu, MessageSquare, Receipt, Settings, ShoppingCart, Users, UsersRound, X } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { logout } from "@/features/company/auth-actions";
 import { setUserLocale } from "@/features/company/settings-actions";
 import { LanguageSwitcher } from "./language-switcher";
+import { CompanyMark, Logo, LogoMark } from "./logo";
 import { cn } from "./ui";
 
 const NAV = [
@@ -49,7 +50,7 @@ export function AppShell({
   }, [pathname]);
 
   const nav = (
-    <nav className="flex flex-1 flex-col gap-0.5 px-3">
+    <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-3 pb-3 [scrollbar-width:thin]">
       {NAV.map((item) => {
         const active = item.match.some((m) => pathname.startsWith(m));
         const badge = item.badge ? badges[item.badge] : 0;
@@ -58,15 +59,15 @@ export function AppShell({
             key={item.href}
             href={item.href}
             className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-              active ? "bg-brand-50 text-brand-700" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900",
+              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500",
+              active ? "bg-white/10 text-white shadow-[inset_3px_0_0_#D6AC56]" : "text-gray-300 hover:bg-white/5 hover:text-white",
             )}
             aria-current={active ? "page" : undefined}
           >
-            <item.icon className={cn("h-[18px] w-[18px]", active ? "text-brand-600" : "text-gray-400")} aria-hidden />
+            <item.icon className={cn("h-[18px] w-[18px]", active ? "text-brand-500" : "text-gray-400")} aria-hidden />
             <span className="flex-1">{t(item.key)}</span>
             {badge > 0 && (
-              <span className="rounded-full bg-amber-100 px-1.5 text-xs font-semibold text-amber-800">{badge}</span>
+              <span className="rounded-full bg-brand-500 px-1.5 text-xs font-semibold text-ink">{badge}</span>
             )}
           </Link>
         );
@@ -75,15 +76,15 @@ export function AppShell({
   );
 
   const footer = (
-    <div className="space-y-3 border-t border-gray-200 px-4 py-4">
-      <LanguageSwitcher onChange={setUserLocale} />
+    <div className="space-y-3 border-t border-white/10 px-4 py-4">
+      <LanguageSwitcher onChange={setUserLocale} dark />
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-gray-900">{userName}</p>
-          <p className="truncate text-xs text-gray-500">{roleLabel ? `${roleLabel} · ${companyName}` : companyName}</p>
+          <p className="truncate text-sm font-medium text-white">{userName}</p>
+          <p className="truncate text-xs text-gray-300">{roleLabel ? `${roleLabel} · ${companyName}` : companyName}</p>
         </div>
         <form action={logout}>
-          <button className="rounded-md p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-800" title={t("auth.signOut")} aria-label={t("auth.signOut")}>
+          <button className="rounded-md p-2 text-gray-300 hover:bg-white/10 hover:text-white" title={t("auth.signOut")} aria-label={t("auth.signOut")}>
             <LogOut className="h-4 w-4" />
           </button>
         </form>
@@ -92,42 +93,41 @@ export function AppShell({
   );
 
   const brand = (
-    <Link href="/dashboard" className="flex items-center gap-2.5 px-5 py-5">
-      {logoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={logoUrl} alt="" className="h-8 w-8 rounded-lg object-contain" />
-      ) : (
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
-          <Sparkles className="h-4 w-4" />
-        </span>
-      )}
-      <span className="truncate font-semibold text-gray-900">{companyName}</span>
+    <Link href="/dashboard" className="block min-w-0 px-5 pb-4 pt-5">
+      <Logo tone="dark" className="h-11" />
+      <span className="mt-4 flex items-center gap-2.5">
+        <CompanyMark name={companyName} logoUrl={logoUrl} dark className="h-7 w-7 text-sm" />
+        <span className="line-clamp-2 text-sm font-medium leading-snug text-white">{companyName}</span>
+      </span>
     </Link>
   );
 
   return (
     <div className="min-h-screen lg:pl-64">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-gray-200 bg-white lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-ink lg:flex">
         {brand}
         {nav}
         {footer}
       </aside>
 
       {/* Mobile top bar */}
-      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 lg:hidden">
-        <span className="truncate font-semibold text-gray-900">{companyName}</span>
-        <button onClick={() => setOpen(true)} className="rounded-md p-2 text-gray-600 hover:bg-gray-100" aria-label={t("nav.openMenu")}>
+      <div className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-ink px-4 py-2.5 lg:hidden">
+        <span className="flex min-w-0 items-center gap-2.5">
+          <LogoMark tone="dark" className="h-8 shrink-0" />
+          <span className="truncate font-semibold text-white">{companyName}</span>
+        </span>
+        <button onClick={() => setOpen(true)} className="rounded-md p-2 text-gray-300 hover:bg-white/10 hover:text-white" aria-label={t("nav.openMenu")}>
           <Menu className="h-5 w-5" />
         </button>
       </div>
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-gray-900/30" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-white shadow-xl">
-            <div className="flex items-center justify-between pr-3">
+          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-ink shadow-xl">
+            <div className="flex items-start justify-between pr-3">
               {brand}
-              <button onClick={() => setOpen(false)} className="rounded-md p-2 text-gray-500 hover:bg-gray-100" aria-label={t("common.close")}>
+              <button onClick={() => setOpen(false)} className="mt-5 rounded-md p-2 text-gray-300 hover:bg-white/10 hover:text-white" aria-label={t("common.close")}>
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -138,7 +138,7 @@ export function AppShell({
       )}
 
       {isDemo && (
-        <div className="border-b border-violet-200 bg-violet-50 px-4 py-2 text-center text-xs text-violet-800 sm:px-8">{t("demo.banner")}</div>
+        <div className="border-b border-brand-200 bg-brand-100 px-4 py-2 text-center text-xs text-brand-900 sm:px-8">{t("demo.banner")}</div>
       )}
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
     </div>

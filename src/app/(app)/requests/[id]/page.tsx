@@ -246,7 +246,7 @@ export default async function QuoteRequestDetail({ params }: { params: Promise<{
             title={
               <span className="flex items-center gap-2">
                 {t("requests.estimate.title")}
-                {est && (est.source === "AI" ? <Badge tone="violet">{t("requests.estimate.ai")}</Badge> : <Badge>{t("requests.estimate.rules")}</Badge>)}
+                {est && (est.source === "AI" ? <Badge tone="ink">{t("requests.estimate.ai")}</Badge> : <Badge>{t("requests.estimate.rules")}</Badge>)}
               </span>
             }
           >
@@ -254,7 +254,7 @@ export default async function QuoteRequestDetail({ params }: { params: Promise<{
               <p className="text-sm text-gray-500">{ctx.company.aiQuoting ? t("requests.estimate.noneYetAuto") : t("requests.estimate.noneYet")}</p>
             ) : (
               <div className="space-y-3 text-sm">
-                {est.aiProblem && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">{t("requests.estimate.aiProblem", { reason: t(est.aiProblem) })}</p>}
+                {est.aiProblem && <p className="rounded-lg bg-orange-50 px-3 py-2 text-xs text-orange-900">{t("requests.estimate.aiProblem", { reason: t(est.aiProblem) })}</p>}
                 <ul className="space-y-1">
                   {parseEstimateItems(est.items).map((i, k) => (
                     <li key={k} className="flex justify-between gap-2">
@@ -281,7 +281,7 @@ export default async function QuoteRequestDetail({ params }: { params: Promise<{
                   ]}
                 />
                 {est.internalNotes && (
-                  <p className="rounded-lg bg-violet-50 px-3 py-2 text-xs text-violet-900">
+                  <p className="rounded-lg bg-brand-50 px-3 py-2 text-xs text-brand-900">
                     <span className="font-medium">{t("requests.estimate.aiNotes")}:</span> {est.internalNotes}
                   </p>
                 )}
@@ -303,7 +303,7 @@ export default async function QuoteRequestDetail({ params }: { params: Promise<{
                     {t("requests.estimate.send")}
                   </ActionButton>
                 )}
-                <p className="text-[11px] text-gray-400">{t("requests.estimate.rulesNote")}</p>
+                <p className="text-[11px] text-gray-500">{t("requests.estimate.rulesNote")}</p>
               </div>
             )}
           </Card>

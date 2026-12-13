@@ -177,7 +177,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
                     <AppointmentCard key={a.id} a={a} t={t} fmt={fmt} compact />
                   ))}
                   {list.length === 0 && (
-                    <Link href={`/schedule/new?date=${d}`} className="block rounded-lg border border-dashed border-gray-200 py-3 text-center text-xs text-gray-400 hover:border-brand-500 hover:text-brand-700">
+                    <Link href={`/schedule/new?date=${d}`} className="block rounded-lg border border-dashed border-gray-200 py-3 text-center text-xs text-gray-500 hover:border-brand-500 hover:text-brand-700">
                       + {t("common.add")}
                     </Link>
                   )}
@@ -210,7 +210,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
                   <span
                     className={cn(
                       "inline-flex h-6 w-6 items-center justify-center rounded-full text-xs",
-                      d === today ? "bg-brand-600 font-semibold text-white" : inMonth ? "text-gray-900" : "text-gray-400",
+                      d === today ? "bg-ink font-semibold text-white" : inMonth ? "text-gray-900" : "text-gray-400",
                     )}
                   >
                     {Number(d.slice(8))}
@@ -221,7 +221,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
                         key={a.id}
                         className={cn(
                           "truncate rounded px-1 text-[11px]",
-                          a.status === "COMPLETED" ? "bg-emerald-50 text-emerald-800" : a.status === "CANCELLED" || a.status === "SKIPPED" ? "text-gray-400 line-through" : "bg-sky-50 text-sky-800",
+                          a.status === "COMPLETED" ? "bg-emerald-50 text-emerald-800" : a.status === "CANCELLED" || a.status === "SKIPPED" ? "text-gray-400 line-through" : "bg-brand-100 text-brand-800",
                         )}
                       >
                         <span className="hidden sm:inline">{fmt.time(a.startTime)} </span>

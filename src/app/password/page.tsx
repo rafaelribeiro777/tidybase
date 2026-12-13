@@ -16,7 +16,7 @@ export default async function ForcedPasswordPage() {
       <div className="flex min-h-screen items-start justify-center px-4 pt-16">
         <div className="w-full max-w-xl">
           <div className="mb-6 flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-600 text-white">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-ink text-brand-500">
               <KeyRound className="h-5 w-5" />
             </span>
             <div>

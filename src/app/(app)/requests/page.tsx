@@ -99,7 +99,7 @@ export default async function QuoteRequestsPage({ searchParams }: { searchParams
                           <ImageIcon className="h-3 w-3" /> {r._count.photos}
                         </span>
                       )}
-                      {r._count.messages > 0 && <Badge tone="amber">{t("requests.newReplies", { count: r._count.messages })}</Badge>}
+                      {r._count.messages > 0 && <Badge tone="orange">{t("requests.newReplies", { count: r._count.messages })}</Badge>}
                     </span>
                   </td>
                   <td className={`${td} hidden text-gray-600 md:table-cell`}>
@@ -111,7 +111,7 @@ export default async function QuoteRequestsPage({ searchParams }: { searchParams
                       fmt.money(r.quote.totalCents)
                     ) : r.estimates[0] ? (
                       <span className="inline-flex items-center gap-1 text-gray-500">
-                        {r.estimates[0].source === "AI" && <Bot className="h-3.5 w-3.5 text-violet-600" />}~{fmt.money(r.estimates[0].totalCents)}
+                        {r.estimates[0].source === "AI" && <Bot className="h-3.5 w-3.5 text-brand-600" />}~{fmt.money(r.estimates[0].totalCents)}
                       </span>
                     ) : (
                       "—"

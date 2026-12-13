@@ -95,7 +95,7 @@ export function SupplyTable({ rows }: { rows: ProductRow[] }) {
               );
             })}
           </div>
-          {new Set(compareRows.map((r) => r.family)).size > 1 && <p className="mt-3 text-xs text-amber-700">{t("supplies.mixedUnits")}</p>}
+          {new Set(compareRows.map((r) => r.family)).size > 1 && <p className="mt-3 text-xs text-orange-700">{t("supplies.mixedUnits")}</p>}
         </Card>
       )}
 
@@ -122,7 +122,7 @@ export function SupplyTable({ rows }: { rows: ProductRow[] }) {
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="font-medium text-gray-900">{r.name}</p>
                   {r.best && <Badge tone="green">{t("supplies.bestValue")}</Badge>}
-                  {r.source === "DEMO" && <Badge tone="violet">{t("supplies.demoPrice")}</Badge>}
+                  {r.source === "DEMO" && <Badge tone="ink">{t("supplies.demoPrice")}</Badge>}
                 </div>
                 <p className="text-xs text-gray-500">
                   {[r.brand, t(`supplies.categories.${r.category}`), retailerName(r.retailer), r.packageSize ? `${fmt.number(r.packageSize, 2)} ${pkgUnit(r.unit)}` : null].filter(Boolean).join(" · ")}
@@ -130,7 +130,7 @@ export function SupplyTable({ rows }: { rows: ProductRow[] }) {
                 <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-gray-500">
                   {r.availability && r.availability !== "UNKNOWN" && <span className={r.availability === "IN_STOCK" ? "text-emerald-700" : "text-red-600"}>{t(`supplies.availability.${r.availability}`)}</span>}
                   {r.verifiedAt ? (
-                    <span className={cn("inline-flex items-center gap-1", r.stale && "text-amber-700")}>
+                    <span className={cn("inline-flex items-center gap-1", r.stale && "text-orange-700")}>
                       {r.stale && <AlertTriangle className="h-3 w-3" />}
                       {t(r.source === "DEMO" ? "supplies.demoNote" : "supplies.checkedOn", { date: fmt.date(r.verifiedAt) })}
                     </span>
@@ -147,7 +147,7 @@ export function SupplyTable({ rows }: { rows: ProductRow[] }) {
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-1">
-                <ActionButton action={toggleFavorite} fields={{ id: r.id }} variant="ghost" icon={<Star className={cn("h-4 w-4", r.favorite && "fill-amber-400 text-amber-500")} />}>
+                <ActionButton action={toggleFavorite} fields={{ id: r.id }} variant="ghost" icon={<Star className={cn("h-4 w-4", r.favorite && "fill-orange-400 text-orange-500")} />}>
                   <span className="sr-only">{t("supplies.save")}</span>
                 </ActionButton>
                 <ActionButton action={addToList} fields={{ productId: r.id }} variant="ghost" icon={<ShoppingCart className="h-4 w-4" />}>

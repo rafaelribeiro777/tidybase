@@ -92,7 +92,7 @@ export function CustomerPropertyPicker({
                 name="customerId"
                 value={customerId}
                 onChange={(e) => selectCustomer(e.target.value)}
-                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
               >
                 <option value="">{t("customers.selectCustomer")}</option>
                 {filtered.map((c) => (
@@ -126,7 +126,7 @@ export function CustomerPropertyPicker({
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-gray-900">
               {t("properties.serviceAddress")}
-              {requireProperty && <span className="ml-0.5 text-red-500">*</span>}
+              {requireProperty && <span className="ml-0.5 text-red-600">*</span>}
             </h3>
             {mode === "existing" && customer && customer.properties.length > 0 && (
               <div className="inline-flex rounded-lg bg-gray-100 p-1">

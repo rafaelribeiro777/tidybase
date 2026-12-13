@@ -28,7 +28,7 @@ export function CustomerConversationList({ rows, hrefPrefix, t, fmt, showSupervi
                 </div>
                 <div className="shrink-0 text-right text-xs text-gray-500">
                   {fmt.dateTime(r.lastMessageAt)}
-                  {r.unread > 0 && <span className="mt-1 block rounded-full bg-brand-600 px-2 text-center font-semibold text-white">{r.unread}</span>}
+                  {r.unread > 0 && <span className="mt-1 block rounded-full bg-brand-500 px-2 text-center font-semibold text-ink">{r.unread}</span>}
                 </div>
               </Link>
             </li>

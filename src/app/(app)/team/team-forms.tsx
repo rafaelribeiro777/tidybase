@@ -132,9 +132,9 @@ export function AccountControls({ account }: { account: AccountInfo }) {
     <div className="space-y-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-gray-900">{account.email}</span>
-        <Badge tone={account.role === "OWNER" || account.role === "MANAGER" ? "violet" : account.role === "SUPERVISOR" ? "blue" : "gray"}>{t(`roles.${account.role}`)}</Badge>
+        <Badge tone={account.role === "OWNER" || account.role === "MANAGER" ? "ink" : account.role === "SUPERVISOR" ? "gold" : "gray"}>{t(`roles.${account.role}`)}</Badge>
         {!account.active && <Badge tone="red">{t("team.disabled")}</Badge>}
-        {account.mustChangePassword && <Badge tone="amber">{t("team.mustChangePassword")}</Badge>}
+        {account.mustChangePassword && <Badge tone="orange">{t("team.mustChangePassword")}</Badge>}
       </div>
       <p className="text-xs text-gray-500">{account.lastLoginAt ? t("team.lastLogin", { date: fmt.dateTime(new Date(account.lastLoginAt)) }) : t("team.neverLoggedIn")}</p>
       {locked ? (

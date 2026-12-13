@@ -65,8 +65,8 @@ export default async function WorkHome() {
         <p className="mt-1 text-sm text-gray-500">{m.role === "SUPERVISOR" ? t("work.supervisorIntro") : t("work.employeeIntro")}</p>
       </div>
       {training.length > 0 && (
-        <Link href="/work/training" className="flex items-center gap-3 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-violet-900 hover:bg-violet-100">
-          <GraduationCap className="h-5 w-5 shrink-0" />
+        <Link href="/work/training" className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 text-gray-900 shadow-soft hover:border-brand-500">
+          <GraduationCap className="h-5 w-5 shrink-0 text-brand-600" />
           <span className="flex-1 text-sm font-medium">
             {t("training.homeBanner", { count: training.length })}
             {training.some((a) => a.dueDate && a.dueDate < today) && <span className="ml-1 font-normal text-red-700">· {t("training.someOverdue")}</span>}

@@ -21,7 +21,7 @@ export type ApptView = {
 };
 
 export function CleanerDots({ cleaners, t }: { cleaners: ApptView["cleaners"]; t: T }) {
-  if (!cleaners.length) return <span className="text-xs text-amber-700">{t("appointments.unassigned")}</span>;
+  if (!cleaners.length) return <span className="text-xs text-orange-700">{t("appointments.unassigned")}</span>;
   return (
     <span className="flex flex-wrap items-center gap-1">
       {cleaners.map(({ cleaner }) => (
@@ -43,8 +43,8 @@ export function AppointmentCard({ a, t, fmt, compact }: { a: ApptView; t: T; fmt
         "block rounded-lg border bg-white px-3 py-2 text-left shadow-sm transition hover:border-brand-500 hover:shadow",
         muted ? "border-gray-200 opacity-60" : "border-gray-200",
         a.status === "COMPLETED" && "border-l-4 border-l-emerald-500",
-        a.status === "IN_PROGRESS" && "border-l-4 border-l-amber-500",
-        a.status === "SCHEDULED" && "border-l-4 border-l-sky-500",
+        a.status === "IN_PROGRESS" && "border-l-4 border-l-orange-600",
+        a.status === "SCHEDULED" && "border-l-4 border-l-brand-500",
       )}
     >
       <div className="flex items-center justify-between gap-2">

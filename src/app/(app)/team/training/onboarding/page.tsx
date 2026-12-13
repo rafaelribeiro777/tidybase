@@ -52,10 +52,10 @@ export default async function OnboardingSettingsPage() {
                             </Link>
                           </p>
                           <p className="mt-1 flex flex-wrap gap-1.5">
-                            <Badge tone={item.required ? "blue" : "gray"}>{item.required ? t("training.mandatory") : t("training.optional")}</Badge>
+                            <Badge tone={item.required ? "gold" : "gray"}>{item.required ? t("training.mandatory") : t("training.optional")}</Badge>
                             <Badge>{item.dueDays != null ? t("training.dueInDays", { count: item.dueDays }) : t("training.noDeadline")}</Badge>
                             {roles.map((r) => (
-                              <Badge key={r} tone="violet">
+                              <Badge key={r} tone="ink">
                                 {t(`roles.${r}`)}
                               </Badge>
                             ))}

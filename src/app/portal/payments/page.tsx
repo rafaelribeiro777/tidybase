@@ -60,7 +60,7 @@ export default async function MyPaymentsPage() {
                       </div>
                     </div>
                     {inv.paymentSubmissions.map((p) => (
-                      <p key={p.id} className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                      <p key={p.id} className="mt-3 rounded-lg bg-orange-50 px-3 py-2 text-sm text-orange-900">
                         {t("portal.payments.awaitingConfirmation", { amount: fmt.money(p.amountCents), method: p.methodLabel === "ZELLE" ? "Zelle" : p.methodLabel, date: fmt.date(p.sentOn) })}
                       </p>
                     ))}

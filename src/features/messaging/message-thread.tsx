@@ -55,7 +55,7 @@ export function MessageThread({
           const mine = m.fromAdmin === viewerIsAdmin;
           return (
             <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
-              <div className={cn("max-w-[80%] rounded-2xl px-3.5 py-2 text-sm", mine ? "bg-brand-600 text-white" : "bg-gray-100 text-gray-900")}>
+              <div className={cn("max-w-[80%] rounded-2xl px-3.5 py-2 text-sm", mine ? "bg-ink text-white" : "bg-gray-100 text-gray-900")}>
                 <TranslatedBody body={m.body} translation={m.translation} mine={mine} />
                 <p className={cn("mt-1 text-[11px]", mine ? "text-brand-100" : "text-gray-500")}>
                   {m.fromAdmin && !viewerIsAdmin ? t("messages.management") : m.senderName ?? ""}
@@ -82,7 +82,7 @@ export function MessageThread({
             rows={2}
             placeholder={t("messages.placeholder")}
             aria-label={t("messages.placeholder")}
-            className="block w-full resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+            className="block w-full resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
             onKeyDown={(e) => {
               if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) e.currentTarget.form?.requestSubmit();
             }}

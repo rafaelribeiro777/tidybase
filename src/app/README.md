@@ -4,7 +4,7 @@ Next.js App Router screens and API handlers. The folder path is the URL: `(app)`
 
 ## How access works
 
-- `src/middleware.ts` only checks that a cookie exists. Public prefixes (`/login`, `/signup`, `/forgot`, `/reset`, `/api/health`, `/book`, `/api/files`, `/api/geocode`, `/api/public`, `/api/portal`, `/_next`, `/favicon`, matched with `startsWith`) pass; `/portal` needs `tb_customer` (else redirect to `/book/<tb_portal slug>/login` or `/login`); everything else needs `tb_session` (else redirect to `/login`).
+- `src/middleware.ts` only checks that a cookie exists. Public prefixes (`/login`, `/signup`, `/forgot`, `/reset`, `/api/health`, the brand files `/brand/`, `/icon`, `/apple-icon`, `/opengraph-image`, `/book`, `/api/files`, `/api/geocode`, `/api/public`, `/api/portal`, `/_next`, `/favicon`, matched with `startsWith`) pass; `/portal` needs `tb_customer` (else redirect to `/book/<tb_portal slug>/login` or `/login`); everything else needs `tb_session` (else redirect to `/login`).
 - Real checks happen in the layouts, in each non-public page (and its `generateMetadata`) and in each API handler: `requireCtx` / `requireMember` / `requireWorker` / `getCtx` / `getMember` from `src/lib/context.ts`, and `requireCustomer` / `getCustomer` from `src/features/portal/customer-auth.ts`. A layout's guard does not protect the server actions a page calls; each action guards itself.
 - The root `layout.tsx` sets the font, `globals.css`, the title template and `<html lang>`, but no providers; each area mounts `Providers` (`src/components/providers.tsx`) itself. `/` (`page.tsx`) redirects a signed-in staff member to `homePath(role)`, anyone else to `/login`.
 

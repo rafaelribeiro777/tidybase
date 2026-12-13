@@ -7,8 +7,8 @@ export function describeRecurrence(t: T, s: { frequency: string; interval: numbe
 }
 
 export const APPOINTMENT_TONES: Record<string, BadgeTone> = {
-  SCHEDULED: "blue",
-  IN_PROGRESS: "amber",
+  SCHEDULED: "gold",
+  IN_PROGRESS: "orange",
   COMPLETED: "green",
   CANCELLED: "red",
   SKIPPED: "gray",
@@ -16,7 +16,7 @@ export const APPOINTMENT_TONES: Record<string, BadgeTone> = {
 
 export const INVOICE_TONES: Record<string, BadgeTone> = {
   DRAFT: "gray",
-  SENT: "blue",
+  SENT: "gold",
   PAID: "green",
   OVERDUE: "red",
   CANCELLED: "gray",
@@ -24,17 +24,17 @@ export const INVOICE_TONES: Record<string, BadgeTone> = {
 
 export const QUOTE_TONES: Record<string, BadgeTone> = {
   DRAFT: "gray",
-  SENT: "blue",
+  SENT: "gold",
   APPROVED: "green",
   REJECTED: "red",
-  CONVERTED: "violet",
-  EXPIRED: "amber",
+  CONVERTED: "ink",
+  EXPIRED: "orange",
 };
 
-export const PAYROLL_TONES: Record<string, BadgeTone> = { DRAFT: "gray", APPROVED: "blue", PUBLISHED: "green" };
+export const PAYROLL_TONES: Record<string, BadgeTone> = { DRAFT: "gray", APPROVED: "gold", PUBLISHED: "green" };
 
 export const BOOKING_TONES: Record<string, BadgeTone> = {
-  PENDING: "amber",
+  PENDING: "orange",
   APPROVED: "green",
   DECLINED: "gray",
 };

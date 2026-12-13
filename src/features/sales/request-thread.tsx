@@ -64,10 +64,10 @@ export function RequestThread({
               <div
                 className={cn(
                   "max-w-[85%] rounded-2xl px-3.5 py-2 text-sm",
-                  mine ? "bg-brand-600 text-white" : auto ? "border border-violet-200 bg-violet-50 text-violet-950" : "bg-gray-100 text-gray-900",
+                  mine ? "bg-ink text-white" : auto ? "border border-brand-200 bg-brand-50 text-brand-900" : "bg-gray-100 text-gray-900",
                 )}
               >
-                <p className={cn("mb-0.5 flex items-center gap-1 text-[11px] font-medium", mine ? "text-brand-100" : auto ? "text-violet-700" : "text-gray-500")}>
+                <p className={cn("mb-0.5 flex items-center gap-1 text-[11px] font-medium", mine ? "text-brand-100" : auto ? "text-brand-700" : "text-gray-500")}>
                   {auto && <Bot className="h-3 w-3" />}
                   {who(m)}
                 </p>
@@ -101,7 +101,7 @@ export function RequestThread({
                 rows={2}
                 placeholder={t("messages.placeholder")}
                 aria-label={t("messages.placeholder")}
-                className="block w-full resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                className="block w-full resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
               />
               <FieldError name="body" />
               <FieldError name="photos" />

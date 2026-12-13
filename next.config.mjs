@@ -12,7 +12,10 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   serverExternalPackages: ["@prisma/client", "nodemailer"],
-  headers: async () => [{ source: "/:path*", headers: securityHeaders }],
+  headers: async () => [
+    { source: "/:path*", headers: securityHeaders },
+    { source: "/brand/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400" }] },
+  ],
   experimental: {
     // Job photos are uploaded through server actions (each photo ≤ 10 MB, a few at a time).
     serverActions: { bodySizeLimit: "40mb" },

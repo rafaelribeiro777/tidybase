@@ -62,9 +62,9 @@ export default async function MyProfilePage() {
         />
       </Card>
 
-      <section id="access" className="scroll-mt-24 rounded-xl border border-amber-200 bg-white shadow-soft">
-        <header className="flex items-center gap-2 border-b border-amber-100 bg-amber-50/60 px-5 py-3.5">
-          <KeyRound className="h-4 w-4 text-amber-700" />
+      <section id="access" className="scroll-mt-24 rounded-xl border border-orange-200 bg-white shadow-soft">
+        <header className="flex items-center gap-2 border-b border-orange-100 bg-orange-50/60 px-5 py-3.5">
+          <KeyRound className="h-4 w-4 text-orange-700" />
           <h2 className="text-sm font-semibold text-gray-900">{t("portal.access.title")}</h2>
         </header>
         <div className="space-y-4 p-5">
