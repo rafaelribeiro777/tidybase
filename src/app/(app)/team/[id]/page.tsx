@@ -75,7 +75,7 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
           <span className="flex flex-wrap items-center gap-3">
             <span className="h-3 w-3 rounded-full" style={{ backgroundColor: m.color }} />
             {m.name}
-            <Badge tone={m.position === "SUPERVISOR" ? "blue" : "gray"}>{t(`roles.${m.position}`)}</Badge>
+            <Badge tone={m.position === "SUPERVISOR" ? "gold" : "gray"}>{t(`roles.${m.position}`)}</Badge>
             {!m.active && <Badge tone="red">{t("team.inactive")}</Badge>}
           </span>
         }
@@ -248,7 +248,7 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
                     </Link>
                     <span className="flex items-center gap-2">
                       <span className="tabular-nums">{fmt.money(s.totalCents)}</span>
-                      <Badge tone={s.status === "PUBLISHED" ? "green" : s.status === "APPROVED" ? "blue" : "gray"}>{t(`payroll.statuses.${s.status}`)}</Badge>
+                      <Badge tone={s.status === "PUBLISHED" ? "green" : s.status === "APPROVED" ? "gold" : "gray"}>{t(`payroll.statuses.${s.status}`)}</Badge>
                     </span>
                   </li>
                 ))}

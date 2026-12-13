@@ -29,7 +29,7 @@ export default async function WorkMessagesPage({ searchParams }: { searchParams:
           label: (
             <span className="flex items-center gap-2">
               {m.t("convo.customersTab")}
-              {customerUnread > 0 && <span className="rounded-full bg-brand-600 px-1.5 text-xs font-semibold text-white">{customerUnread}</span>}
+              {customerUnread > 0 && <span className="rounded-full bg-brand-500 px-1.5 text-xs font-semibold text-ink">{customerUnread}</span>}
             </span>
           ),
         },

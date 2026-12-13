@@ -77,7 +77,7 @@ export function HomeAccessAdmin({ propertyId, label, values, updated }: { proper
             <div key={f}>
               <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">
                 {t(`portal.access.fields.${f}`)}
-                {SENSITIVE_ACCESS_FIELDS.includes(f) && <span className="ml-1 text-amber-700">· {t("cadmin.access.sensitive")}</span>}
+                {SENSITIVE_ACCESS_FIELDS.includes(f) && <span className="ml-1 text-orange-700">· {t("cadmin.access.sensitive")}</span>}
               </dt>
               <dd className="whitespace-pre-line text-gray-900">{values[f]}</dd>
             </div>

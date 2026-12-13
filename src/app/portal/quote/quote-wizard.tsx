@@ -317,7 +317,7 @@ export function QuoteWizard({ geocoding, locale, contact, properties }: { geocod
         </div>
         <div className="flex gap-1">
           {STEPS.map((s, i) => (
-            <span key={s} className={cn("h-1.5 flex-1 rounded-full", i <= step ? "bg-brand-600" : "bg-gray-200")} />
+            <span key={s} className={cn("h-1.5 flex-1 rounded-full", i <= step ? "bg-brand-500" : "bg-gray-200")} />
           ))}
         </div>
       </div>
@@ -441,7 +441,7 @@ export function QuoteWizard({ geocoding, locale, contact, properties }: { geocod
 
         {/* STEP 5 — condition & photos */}
         <div className={cn("space-y-5", hidden(4))}>
-          <div className="flex gap-3 rounded-xl bg-sky-50 p-4 text-sm text-sky-900">
+          <div className="flex gap-3 rounded-xl bg-brand-50 p-4 text-sm text-brand-900">
             <Info className="mt-0.5 h-5 w-5 shrink-0" />
             <p>{t("portal.quote.photosWhy")}</p>
           </div>

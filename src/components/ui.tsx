@@ -62,9 +62,9 @@ export function Card({
 }
 
 const btnBase =
-  "inline-flex items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap";
+  "inline-flex items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap";
 export const btnVariants = {
-  primary: "bg-brand-600 text-white hover:bg-brand-700 shadow-sm",
+  primary: "bg-ink text-white hover:bg-gray-800 shadow-sm",
   secondary: "border border-gray-300 bg-white text-gray-800 hover:bg-gray-50 shadow-sm",
   ghost: "text-gray-700 hover:bg-gray-100",
   danger: "border border-red-200 bg-white text-red-700 hover:bg-red-50",
@@ -103,10 +103,10 @@ export function LinkButton({
 const badgeTones = {
   gray: "bg-gray-100 text-gray-700 ring-gray-200",
   green: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  blue: "bg-sky-50 text-sky-700 ring-sky-200",
-  amber: "bg-amber-50 text-amber-800 ring-amber-200",
+  gold: "bg-brand-50 text-brand-800 ring-brand-300",
+  orange: "bg-orange-50 text-orange-800 ring-orange-200",
   red: "bg-red-50 text-red-700 ring-red-200",
-  violet: "bg-violet-50 text-violet-700 ring-violet-200",
+  ink: "bg-gray-800 text-brand-100 ring-gray-800",
 };
 export type BadgeTone = keyof typeof badgeTones;
 
@@ -150,7 +150,7 @@ export function Stat({ label, value, hint, tone }: { label: string; value: React
       <p
         className={cn(
           "mt-1.5 text-lg font-semibold tabular-nums [overflow-wrap:anywhere] sm:text-2xl",
-          tone === "warn" ? "text-amber-700" : tone === "good" ? "text-emerald-700" : "text-gray-900",
+          tone === "warn" ? "text-orange-700" : tone === "good" ? "text-emerald-700" : "text-gray-900",
         )}
       >
         {value}
@@ -169,7 +169,7 @@ export function Tabs({ tabs, active }: { tabs: { href: string; label: React.Reac
           href={t.href}
           className={cn(
             "-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium",
-            t.key === active ? "border-brand-600 text-brand-700" : "border-transparent text-gray-500 hover:text-gray-800",
+            t.key === active ? "border-brand-500 text-gray-900" : "border-transparent text-gray-500 hover:text-gray-800",
           )}
         >
           {t.label}
@@ -204,8 +204,8 @@ export const td = "px-4 py-3 border-b border-gray-100 align-middle";
 
 export function Notice({ tone = "info", children }: { tone?: "info" | "warn" | "success"; children: React.ReactNode }) {
   const styles = {
-    info: "border-sky-200 bg-sky-50 text-sky-900",
-    warn: "border-amber-200 bg-amber-50 text-amber-900",
+    info: "border-brand-200 bg-brand-50 text-brand-900",
+    warn: "border-orange-200 bg-orange-50 text-orange-900",
     success: "border-emerald-200 bg-emerald-50 text-emerald-900",
   };
   return <div className={cn("rounded-lg border px-4 py-3 text-sm", styles[tone])}>{children}</div>;

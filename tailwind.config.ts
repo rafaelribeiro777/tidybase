@@ -1,5 +1,8 @@
 import type { Config } from "tailwindcss";
 
+// Tidybase brand (see "Brand and color" in src/components/README.md).
+// Every pairing used in the interface meets WCAG AA: gold (#D6AC56) is never text on a light
+// background, links use the deeper brand-700, and the teal of the logo's sparkles stays in the logo.
 export default {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
@@ -8,19 +11,39 @@ export default {
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       colors: {
+        /** Black surfaces: primary buttons, the admin sidebar, own chat messages. */
+        ink: "#15120D",
+        /** Page background (the cream of the honeycomb). */
+        cream: "#F6F3EB",
+        /** Gold. 500 is the logo's gold. */
         brand: {
-          50: "#eefbf7",
-          100: "#d5f5ea",
-          200: "#aeead6",
-          500: "#14a37f",
-          600: "#0d8a6b",
-          700: "#0b6f57",
-          800: "#0a5846",
-          900: "#08483a",
+          50: "#FCF8EE",
+          100: "#F8EFD8",
+          200: "#EFDDB2",
+          300: "#E4C987",
+          400: "#DCB96C",
+          500: "#D6AC56",
+          600: "#A87E26",
+          700: "#7C5A14",
+          800: "#5F4510",
+          900: "#42300B",
+        },
+        /** Warm neutrals that sit well with cream (replaces Tailwind's bluish gray). */
+        gray: {
+          50: "#FBF9F5",
+          100: "#F3EFE6",
+          200: "#E6E0D3",
+          300: "#D0C8B7",
+          400: "#9A917F",
+          500: "#6C6454",
+          600: "#544D40",
+          700: "#413B30",
+          800: "#2B261E",
+          900: "#1A1712",
         },
       },
       boxShadow: {
-        soft: "0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06)",
+        soft: "0 1px 2px rgba(66,48,11,.05), 0 1px 3px rgba(66,48,11,.06)",
       },
     },
   },

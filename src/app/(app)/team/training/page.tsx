@@ -83,15 +83,15 @@ export default async function TrainingProgressPage() {
                     </td>
                     <td className={td}>
                       {r.total === 0 ? (
-                        <span className="text-sm text-gray-400">{t("training.nothingAssignedShort")}</span>
+                        <span className="text-sm text-gray-500">{t("training.nothingAssignedShort")}</span>
                       ) : (
                         <span className="flex flex-wrap items-center gap-2 text-sm">
                           <span className="tabular-nums">{t("training.doneOf", { done: r.done, total: r.total })}</span>
                           <span className="h-1.5 w-24 overflow-hidden rounded-full bg-gray-200">
-                            <span className="block h-full bg-brand-600" style={{ width: `${Math.round((r.done / r.total) * 100)}%` }} />
+                            <span className="block h-full bg-brand-500" style={{ width: `${Math.round((r.done / r.total) * 100)}%` }} />
                           </span>
                           {r.overdue > 0 && <Badge tone="red">{t("training.overdueCount", { count: r.overdue })}</Badge>}
-                          {r.requiredOpen > 0 && r.overdue === 0 && <Badge tone="amber">{t("training.requiredOpen", { count: r.requiredOpen })}</Badge>}
+                          {r.requiredOpen > 0 && r.overdue === 0 && <Badge tone="orange">{t("training.requiredOpen", { count: r.requiredOpen })}</Badge>}
                         </span>
                       )}
                     </td>

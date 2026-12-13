@@ -43,7 +43,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
             label: (
               <span className="flex items-center gap-2">
                 {t("bookings.tab")}
-                {pendingCount > 0 && <span className="rounded-full bg-amber-100 px-1.5 text-xs font-semibold text-amber-800">{pendingCount}</span>}
+                {pendingCount > 0 && <span className="rounded-full bg-orange-100 px-1.5 text-xs font-semibold text-orange-800">{pendingCount}</span>}
               </span>
             ),
           },

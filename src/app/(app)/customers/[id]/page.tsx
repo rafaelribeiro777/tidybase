@@ -178,7 +178,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
           <Card
             title={
               <span className="flex items-center gap-2">
-                <KeyRound className="h-4 w-4 text-amber-600" /> {t("portal.access.title")}
+                <KeyRound className="h-4 w-4 text-orange-600" /> {t("portal.access.title")}
               </span>
             }
           >
@@ -316,10 +316,10 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
                   </span>
                   <div className="min-w-0">
                     <p className="flex flex-wrap items-center gap-2">
-                      <Badge tone={!c.account.active ? "gray" : c.account.verified ? "green" : "amber"}>
+                      <Badge tone={!c.account.active ? "gray" : c.account.verified ? "green" : "orange"}>
                         {!c.account.active ? t("cadmin.account.disabledBadge") : c.account.verified ? t("cadmin.account.verified") : t("cadmin.account.pendingShort")}
                       </Badge>
-                      {c.status === "LEAD" && <Badge tone="violet">{t("cadmin.lead")}</Badge>}
+                      {c.status === "LEAD" && <Badge tone="ink">{t("cadmin.lead")}</Badge>}
                     </p>
                     <p className="mt-1 text-gray-600">{t("cadmin.account.lastLogin", { date: c.account.lastLoginAt ? fmt.dateTime(c.account.lastLoginAt) : "—" })}</p>
                     <div className="mt-2">

@@ -27,7 +27,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
           label: (
             <span className="flex items-center gap-2">
               {t("convo.customersTab")}
-              {customerUnread > 0 && <span className="rounded-full bg-brand-600 px-1.5 text-xs font-semibold text-white">{customerUnread}</span>}
+              {customerUnread > 0 && <span className="rounded-full bg-brand-500 px-1.5 text-xs font-semibold text-ink">{customerUnread}</span>}
             </span>
           ),
         },
@@ -81,13 +81,13 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
                   <div className="min-w-0 flex-1">
                     <p className={cn("flex items-center gap-2 text-sm", r.unread ? "font-semibold text-gray-900" : "text-gray-900")}>
                       {r.name}
-                      <Badge tone={r.role === "SUPERVISOR" ? "blue" : "gray"}>{t(`roles.${r.role}`)}</Badge>
+                      <Badge tone={r.role === "SUPERVISOR" ? "gold" : "gray"}>{t(`roles.${r.role}`)}</Badge>
                     </p>
                     <p className="truncate text-sm text-gray-500">{r.last ? `${r.last.fromAdmin ? `${t("messages.you")}: ` : ""}${r.last.body}` : t("messages.startConversation")}</p>
                   </div>
                   <div className="shrink-0 text-right text-xs text-gray-500">
                     {r.last && fmt.dateTime(r.last.createdAt)}
-                    {r.unread > 0 && <span className="mt-1 block rounded-full bg-brand-600 px-2 text-center font-semibold text-white">{r.unread}</span>}
+                    {r.unread > 0 && <span className="mt-1 block rounded-full bg-brand-500 px-2 text-center font-semibold text-ink">{r.unread}</span>}
                   </div>
                 </Link>
               </li>

@@ -25,7 +25,7 @@ export default async function MyTrainingCourse({ params }: { params: Promise<{ i
   const v = a.courseVersion;
   const items = parseItems(v.content);
   const st = assignmentStatus({ ...a, status: a.status === "ASSIGNED" ? "IN_PROGRESS" : a.status }, today);
-  const tone = st === "COMPLETED" ? "green" : st === "OVERDUE" ? "red" : "amber";
+  const tone = st === "COMPLETED" ? "green" : st === "OVERDUE" ? "red" : "orange";
 
   return (
     <div className="space-y-6">

@@ -174,7 +174,7 @@ export function CourseEditor({
       </div>
 
       {versionInUse && (
-        <div className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+        <div className="space-y-2 rounded-lg border border-orange-200 bg-orange-50 p-3 text-sm text-orange-900">
           <p>{t("training.newVersionWarning", { version: nextVersion })}</p>
           <Input name="changeNote" label={t("training.changeNote")} placeholder={t("training.changeNotePlaceholder")} />
         </div>
@@ -353,6 +353,6 @@ export function OnboardingItemControls({ id, first, last }: { id: string; first:
 }
 
 export function StatusBadge({ status, label }: { status: string; label: string }) {
-  const tone = status === "COMPLETED" ? "green" : status === "OVERDUE" ? "red" : status === "IN_PROGRESS" ? "amber" : "blue";
+  const tone = status === "COMPLETED" ? "green" : status === "OVERDUE" ? "red" : status === "IN_PROGRESS" ? "orange" : "gold";
   return <Badge tone={tone}>{label}</Badge>;
 }

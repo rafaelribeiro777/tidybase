@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // Fast cookie presence checks. Real session validation and tenant scoping happen server-side
 // in every page/action (requireCtx / requireWorker for staff, requireCustomer for the portal).
-const PUBLIC_PREFIXES = ["/login", "/signup", "/forgot", "/reset", "/api/health", "/book", "/api/files", "/api/geocode", "/api/public", "/api/portal", "/_next", "/favicon"];
+const PUBLIC_PREFIXES = ["/login", "/signup", "/forgot", "/reset", "/api/health", "/book", "/api/files", "/api/geocode", "/api/public", "/api/portal", "/_next", "/favicon", "/brand/", "/icon", "/apple-icon", "/opengraph-image"];
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;

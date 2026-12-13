@@ -124,9 +124,9 @@ export default async function DashboardPage() {
           <ul className="grid gap-2 sm:grid-cols-2">
             {alerts.map((a) => (
               <li key={a.key}>
-                <Link href={a.href} className="flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900 hover:bg-amber-100">
+                <Link href={a.href} className="flex items-center justify-between gap-2 rounded-lg border border-orange-200 bg-orange-50 px-3 py-2.5 text-sm text-orange-900 hover:bg-orange-100">
                   <span>{t(a.key, { count: a.n })}</span>
-                  <span className="rounded-full bg-amber-200 px-2 text-xs font-semibold">{a.n}</span>
+                  <span className="rounded-full bg-orange-200 px-2 text-xs font-semibold">{a.n}</span>
                 </Link>
               </li>
             ))}
@@ -197,7 +197,7 @@ export default async function DashboardPage() {
                   </li>
                 ))}
                 {unassigned > 0 && (
-                  <li className="flex items-center justify-between gap-2 text-amber-700">
+                  <li className="flex items-center justify-between gap-2 text-orange-700">
                     <span>{t("appointments.unassigned")}</span>
                     <span>{t("dashboard.jobsCount", { count: unassigned })}</span>
                   </li>

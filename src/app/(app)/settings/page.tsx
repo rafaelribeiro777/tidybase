@@ -128,7 +128,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                       </span>
                       <span className="flex items-center gap-2 text-xs text-gray-500">
                         {fmt.dateTime(e.createdAt)}
-                        <Badge tone={e.status === "SENT" ? "green" : e.status === "FAILED" ? "red" : "amber"}>{t(`email.status.${e.status}`)}</Badge>
+                        <Badge tone={e.status === "SENT" ? "green" : e.status === "FAILED" ? "red" : "orange"}>{t(`email.status.${e.status}`)}</Badge>
                       </span>
                     </summary>
                     <pre className="mt-2 whitespace-pre-wrap rounded-lg bg-gray-50 p-3 font-sans text-xs text-gray-700">{e.body}</pre>

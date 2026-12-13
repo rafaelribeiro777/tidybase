@@ -30,7 +30,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             >
               <Icon
                 className={
-                  t.tone === "success" ? "h-5 w-5 shrink-0 text-emerald-600" : t.tone === "error" ? "h-5 w-5 shrink-0 text-red-600" : "h-5 w-5 shrink-0 text-sky-600"
+                  t.tone === "success" ? "h-5 w-5 shrink-0 text-emerald-600" : t.tone === "error" ? "h-5 w-5 shrink-0 text-red-600" : "h-5 w-5 shrink-0 text-brand-600"
                 }
               />
               <p className="flex-1 text-gray-800">{t.text}</p>

@@ -80,15 +80,15 @@ export default async function TeamPage() {
                         {!m.active && <span className="text-xs text-gray-500">{t("team.inactive")}</span>}
                       </td>
                       <td className={td}>
-                        <Badge tone={m.position === "SUPERVISOR" ? "blue" : "gray"}>{t(`roles.${m.position}`)}</Badge>
+                        <Badge tone={m.position === "SUPERVISOR" ? "gold" : "gray"}>{t(`roles.${m.position}`)}</Badge>
                         {m.user && (m.user.role === "OWNER" || m.user.role === "MANAGER") && (
-                          <Badge tone="violet" className="ml-1">
+                          <Badge tone="ink" className="ml-1">
                             {t(`roles.${m.user.role}`)}
                           </Badge>
                         )}
                       </td>
                       <td className={`${td} hidden text-gray-600 md:table-cell`}>
-                        {m.user ? (m.user.active ? m.user.email : <span className="text-red-600">{t("team.disabled")}</span>) : <span className="text-gray-400">{t("team.noLogin")}</span>}
+                        {m.user ? (m.user.active ? m.user.email : <span className="text-red-600">{t("team.disabled")}</span>) : <span className="text-gray-500">{t("team.noLogin")}</span>}
                       </td>
                       <td className={`${td} hidden text-gray-600 lg:table-cell`}>{payLabel(m)}</td>
                       <td className={`${td} text-right text-sm`}>

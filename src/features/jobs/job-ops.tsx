@@ -68,7 +68,7 @@ export function JobStopwatch({ job, admin }: { job: JobDetail; admin?: boolean }
         )}
       </div>
       {job.status === "IN_PROGRESS" && remaining > 0 && (
-        <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{t("jobs.finishNeedsChecklist", { count: remaining })}</p>
+        <p className="mt-3 rounded-lg bg-orange-50 px-3 py-2 text-sm text-orange-900">{t("jobs.finishNeedsChecklist", { count: remaining })}</p>
       )}
       {job.timeEntries.length > 0 && (
         <ul className="mt-4 space-y-1 border-t border-gray-100 pt-3 text-xs text-gray-600">
@@ -107,7 +107,7 @@ export function JobChecklist({ job }: { job: JobDetail }) {
               icon={i.done ? <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" /> : <Circle className="h-5 w-5 shrink-0 text-gray-300" />}
             >
               <span className={cn("text-sm", i.done ? "text-gray-500 line-through" : "text-gray-900")}>{i.label}</span>
-              {i.done && i.doneByName && <span className="ml-auto text-xs text-gray-400">{i.doneByName}</span>}
+              {i.done && i.doneByName && <span className="ml-auto text-xs text-gray-500">{i.doneByName}</span>}
             </ActionButton>
             {job.caps.manageChecklist && (
               <ActionButton action={deleteChecklistItem} fields={{ id: i.id }} variant="ghost" icon={<Trash2 className="h-3.5 w-3.5 text-gray-400" />}>

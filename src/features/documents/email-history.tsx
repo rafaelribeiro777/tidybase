@@ -15,7 +15,7 @@ export async function EmailHistory({ companyId, relatedType, relatedId }: { comp
             <span className="text-gray-700">
               {fmt.dateTime(e.createdAt)} · {e.to}
             </span>
-            <Badge tone={e.status === "SENT" ? "green" : e.status === "FAILED" ? "red" : "amber"}>{t(`email.status.${e.status}`)}</Badge>
+            <Badge tone={e.status === "SENT" ? "green" : e.status === "FAILED" ? "red" : "orange"}>{t(`email.status.${e.status}`)}</Badge>
           </li>
         ))}
       </ul>

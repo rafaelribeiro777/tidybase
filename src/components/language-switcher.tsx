@@ -25,7 +25,7 @@ export function LanguageSwitcher({
   const [pending, start] = useTransition();
   return (
     <label className={cn("flex items-center gap-2 text-sm", className)}>
-      <Globe className={cn("h-4 w-4", dark ? "text-gray-400" : "text-gray-500")} aria-hidden />
+      <Globe className={cn("h-4 w-4", dark ? "text-gray-300" : "text-gray-500")} aria-hidden />
       <span className="sr-only">{t("settings.language")}</span>
       <select
         value={locale}
@@ -37,7 +37,11 @@ export function LanguageSwitcher({
             router.refresh();
           });
         }}
-        className="rounded-md border border-gray-300 bg-white py-1 pl-2 pr-7 text-sm text-gray-800 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+        className={cn(
+          "rounded-md border py-1 pl-2 pr-7 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/30",
+          // Solid colors: the browser reuses them for the open list.
+          dark ? "border-gray-600 bg-gray-800 text-white" : "border-gray-300 bg-white text-gray-800",
+        )}
       >
         {LOCALES.map((l) => (
           <option key={l} value={l}>

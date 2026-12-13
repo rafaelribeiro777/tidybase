@@ -186,7 +186,7 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
                 {t("appointments.since", { date: fmt.date(a.series.startDate) })}
                 {a.series.endDate && ` · ${t("appointments.until", { date: fmt.date(a.series.endDate) })}`}
               </p>
-              {a.isException && a.status === "SCHEDULED" && <p className="mt-2 text-xs text-amber-700">{t("appointments.isException")}</p>}
+              {a.isException && a.status === "SCHEDULED" && <p className="mt-2 text-xs text-orange-700">{t("appointments.isException")}</p>}
               <div className="mt-4">
                 <ActionButton action={endSeries} fields={{ id: a.id }} icon={<StopCircle className="h-4 w-4 shrink-0" />} variant="danger" className="h-auto whitespace-normal py-1.5 text-left" confirm={t("appointments.endSeriesConfirm")}>
                   {t("appointments.endSeries")}

@@ -6,14 +6,38 @@ The feature-agnostic UI kit used by every screen: layout primitives, the client 
 
 | File | Kind | What it does |
 |---|---|---|
-| `ui.tsx` | server component (no directive; also usable from client components) | Presentational primitives: `cn` (clsx), `PageHeader`, `Card`, `buttonClass` with `btnVariants` / `btnSizes`, `LinkButton`, `Badge` and type `BadgeTone` (gray, green, blue, amber, red, violet), `EmptyState`, `Stat`, `Tabs` (link tabs), `DL`, `Table` with the `th` / `td` class strings, `Notice`. No hooks or browser APIs. |
+| `ui.tsx` | server component (no directive; also usable from client components) | Presentational primitives: `cn` (clsx), `PageHeader`, `Card`, `buttonClass` with `btnVariants` / `btnSizes`, `LinkButton`, `Badge` and type `BadgeTone` (gray, green, gold, orange, red, ink), `EmptyState`, `Stat`, `Tabs` (link tabs), `DL`, `Table` with the `th` / `td` class strings, `Notice`. No hooks or browser APIs. |
 | `form.tsx` | client component ("use client") | The Server Action form layer: `ActionForm`, `ActionButton`, `SubmitButton`, inputs `Input`, `Select`, `Textarea`, `Checkbox`, `Label`, `FieldError`, plus `FormErrors` (error context for self-managed forms) and `useFormCtx`. |
+| `logo.tsx` | presentational (server or client) | `Logo` (`tone="light"` original, `tone="dark"` cream lettering for black backgrounds), `LogoMark` (honeycomb only), `Honeycomb` (fine-line background ornament), `CompanyMark` (a cleaning company's own logo or initial). Files in `public/brand`. |
 | `toast.tsx` | client component ("use client") | `ToastProvider` / `useToast` (toasts auto-dismiss after 5 s; the close button's `aria-label` is `common.close`, so `ToastProvider` must stay inside `I18nProvider`) and `FlashToast`, which shows `?toast=<key>&tone=<tone>` after a redirect and removes both params from the URL with `router.replace`. |
 | `confirm-dialog.tsx` | client component ("use client") | `ConfirmDialog`: in-app modal rendered with a portal into `document.body`, used instead of `window.confirm()` (some embedded/mobile browsers block it). Escape cancels; the confirm button is focused; `danger` uses the danger button style. |
 | `providers.tsx` | client component ("use client") | `Providers`: `I18nProvider` (locale, messages, currency) + `ToastProvider` + `FlashToast` inside `Suspense` (it reads `useSearchParams`). |
 | `app-shell.tsx` | client component ("use client") | `AppShell`: the admin sidebar / mobile drawer with the hard-coded `NAV` list, badge counts, `LanguageSwitcher` bound to `setUserLocale`, user and role footer, `logout` form and demo banner. |
 | `language-switcher.tsx` | client component ("use client") | `LanguageSwitcher`: `<select>` over `LOCALES` / `LOCALE_NAMES`; calls the `onChange(locale)` it is given, then `router.refresh()`. |
 | `copy-button.tsx` | client component ("use client") | `CopyButton`: copies `value` with the Clipboard API and falls back to `window.prompt`. |
+
+## Brand and color
+
+The palette lives in `tailwind.config.ts` and comes from the logo: black, gold `#D6AC56` and cream `#F6F3EB`.
+
+| Token | Use it for |
+|---|---|
+| `ink` | Black surfaces: primary buttons, admin sidebar, worker header, own chat bubbles, today's date |
+| `cream` | The page background (set in `globals.css`); cards stay white |
+| `brand-500` | The logo's gold: active-item markers, counters (with `text-ink`), progress, text on `ink` |
+| `brand-600` | Icons and focus outlines on light backgrounds |
+| `brand-700` | Links. `brand-800` / `900`: text on `brand-50` / `100` |
+| `gray-*` | Warm neutrals. Readable text needs `gray-500` or darker |
+
+- **Never use gold (`brand-500` or lighter) for text on a light background**: the contrast is about 2:1. Text needs 4.5:1.
+- The teal of the sparkles appears only inside the logo. Don't add blue, teal or violet to the interface.
+- Status colors: green = done or paid, `orange` = needs attention, red = problem or cancelled, `gold` = active or sent,
+  `ink` = final or special, gray = neutral. Always show the status text too. Warnings use `orange-*`, not `amber-*`, so
+  they don't look like the brand gold.
+- Customer pages (`/book`, `/portal`) and PDFs lead with the cleaning company's identity (`CompanyMark`); the Tidybase logo is
+  only a small footer signature there.
+- Use the logo files unchanged: no recoloring, stretching or effects. Originals are in `brand/original`. The browser icons are
+  `src/app/favicon.ico`, `icon.svg` and `apple-icon.png`; `src/app/(auth)/opengraph-image.png` is the link preview.
 
 ## The Server Action contract (ActionForm / ActionButton)
 

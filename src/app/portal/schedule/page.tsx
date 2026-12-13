@@ -34,7 +34,7 @@ function Row({ a, c, past }: { a: Appt; c: CustomerCtx; past?: boolean }) {
           <span className="block truncate text-xs text-gray-500">{formatAddress(a.property)}</span>
           <span className="mt-1 flex flex-wrap gap-1.5">
             <Badge tone={APPOINTMENT_TONES[a.status]}>{t(`portal.visitStatus.${a.status}`)}</Badge>
-            {a.scheduleRequests.length > 0 && <Badge tone="amber">{t("portal.schedule.changeRequested")}</Badge>}
+            {a.scheduleRequests.length > 0 && <Badge tone="orange">{t("portal.schedule.changeRequested")}</Badge>}
           </span>
         </span>
         <ChevronRight className="h-5 w-5 shrink-0 text-gray-300" />

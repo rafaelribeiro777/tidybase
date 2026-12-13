@@ -33,6 +33,7 @@ src/
                   language-switcher, copy-button, and app-shell (the admin layout; it wires in company actions).
   messages/       Translation dictionaries: en/es/pt.json + portal/ + training/ (merged per language).
   middleware.ts   Cookie-presence gate only; real authorization happens in the guards.
+public/brand/     The logo files the site serves (originals in brand/original/).
 prisma/           schema.prisma, seed.ts (+ demo-geo/demo-portal/demo-training.ts), dev.db (SQLite).
 scripts/          check-i18n.ts (translation check).
 ```
@@ -87,6 +88,8 @@ scripts/          check-i18n.ts (translation check).
     `withToast(path, key)`.
 - A `"use server"` file may export **only async functions** (plus types). Put sync helpers and constants in
   a plain module next to it. Page files export only the default component and `metadata`/`generateMetadata`.
+- **Brand:** black, gold and cream from the logo. Follow "Brand and color" in `src/components/README.md`: no blue, teal or
+  violet in the interface, and never gold text on a light background.
 - Client forms use `ActionForm` / `ActionButton` from `src/components/form.tsx` (useActionState, field
   errors, toasts, confirm dialog).
 - **Timestamps** (`fmt.dateTime`) are shown in the company's time zone: pass `company.timezone` to

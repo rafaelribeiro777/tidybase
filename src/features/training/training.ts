@@ -41,9 +41,9 @@ export function assignmentStatus(a: { status: string; dueDate: string | null }, 
   return a.status;
 }
 
-export const ASSIGNMENT_TONES: Record<string, "gray" | "green" | "blue" | "amber" | "red" | "violet"> = {
-  ASSIGNED: "blue",
-  IN_PROGRESS: "amber",
+export const ASSIGNMENT_TONES: Record<string, "gray" | "green" | "gold" | "orange" | "red" | "ink"> = {
+  ASSIGNED: "gold",
+  IN_PROGRESS: "orange",
   COMPLETED: "green",
   OVERDUE: "red",
 };

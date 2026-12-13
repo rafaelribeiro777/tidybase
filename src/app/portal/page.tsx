@@ -45,10 +45,10 @@ export default async function PortalHome() {
 
       {next ? (
         <Card className="overflow-hidden" padded={false}>
-          <div className="bg-brand-600 px-5 py-4 text-white">
-            <p className="text-xs font-medium uppercase tracking-wide text-brand-100">{t("portal.home.nextCleaning")}</p>
+          <div className="bg-ink px-5 py-4 text-white">
+            <p className="text-xs font-medium uppercase tracking-wide text-brand-500">{t("portal.home.nextCleaning")}</p>
             <p className="mt-1 text-xl font-semibold first-letter:uppercase">{fmt.date(next.date, "full")}</p>
-            <p className="text-brand-50">
+            <p className="text-gray-200">
               {fmt.time(next.startTime)} – {fmt.time(endTime(next.startTime, next.durationMin))}
             </p>
           </div>
@@ -67,7 +67,7 @@ export default async function PortalHome() {
             </div>
             <div className="flex items-center gap-2 sm:col-span-2">
               <Badge tone={APPOINTMENT_TONES[next.status]}>{t(`portal.visitStatus.${next.status}`)}</Badge>
-              {next.scheduleRequests.length > 0 && <Badge tone="amber">{t("portal.schedule.changeRequested")}</Badge>}
+              {next.scheduleRequests.length > 0 && <Badge tone="orange">{t("portal.schedule.changeRequested")}</Badge>}
             </div>
           </dl>
           <div className="border-t border-gray-100 px-5 py-3">

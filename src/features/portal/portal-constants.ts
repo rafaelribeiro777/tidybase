@@ -35,13 +35,13 @@ export function requestStatus(r: { status: string; quote?: { expiresAt: string; 
   return r.status;
 }
 
-export const REQUEST_TONES: Record<string, "gray" | "green" | "blue" | "amber" | "red" | "violet"> = {
-  NEW: "amber",
-  UNDER_REVIEW: "blue",
-  INFO_REQUIRED: "amber",
-  PRELIM_SENT: "violet",
-  APPROVED: "blue",
-  SENT: "blue",
+export const REQUEST_TONES: Record<string, "gray" | "green" | "gold" | "orange" | "red" | "ink"> = {
+  NEW: "orange",
+  UNDER_REVIEW: "gold",
+  INFO_REQUIRED: "orange",
+  PRELIM_SENT: "ink",
+  APPROVED: "gold",
+  SENT: "gold",
   ACCEPTED: "green",
   REJECTED: "red",
   DECLINED: "gray",
