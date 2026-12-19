@@ -16,6 +16,22 @@ body {
 
 body {
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Soft, warm scrollbars that match the cream and ink surfaces. */
+* {
+  scrollbar-color: #d0c8b7 transparent;
+}
+
+/* Respect people who turn animations off. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 ::selection {

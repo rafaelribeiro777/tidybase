@@ -43,7 +43,8 @@ export default {
         },
       },
       boxShadow: {
-        soft: "0 1px 2px rgba(66,48,11,.05), 0 1px 3px rgba(66,48,11,.06)",
+        soft: "0 1px 2px rgba(66,48,11,.04), 0 2px 6px -1px rgba(66,48,11,.06)",
+        lift: "0 4px 12px -2px rgba(66,48,11,.10), 0 2px 4px -2px rgba(66,48,11,.06)",
       },
     },
   },
