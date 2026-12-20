@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { getPublicLocale } from "@/lib/context";
 import { createTranslator } from "@/lib/i18n/translate";
 import { ResetForm } from "@/features/company/reset-forms";
+import { PageCard, PageLink } from "../page-card";
 
 export async function generateMetadata() {
   const t = createTranslator(await getPublicLocale());
@@ -13,17 +13,8 @@ export default async function CustomerResetPage({ params, searchParams }: { para
   const { token } = await searchParams;
   const t = createTranslator(await getPublicLocale());
   return (
-    <div className="mx-auto max-w-md">
-      <h1 className="text-2xl font-semibold tracking-tight text-gray-900">{t("auth.resetTitle")}</h1>
-      <p className="mt-1 text-sm text-gray-500">{t("auth.resetHint")}</p>
-      <div className="mt-6 rounded-xl border border-gray-200 bg-white p-6 shadow-soft">
-        <ResetForm token={token ?? ""} slug={slug} />
-      </div>
-      <p className="mt-6 text-center text-sm">
-        <Link href={`/book/${slug}/login`} className="font-medium text-brand-700 hover:underline">
-          {t("auth.signIn")}
-        </Link>
-      </p>
-    </div>
+    <PageCard title={t("auth.resetTitle")} subtitle={t("auth.resetHint")} footer={<PageLink href={`/book/${slug}/login`}>← {t("auth.signIn")}</PageLink>}>
+      <ResetForm token={token ?? ""} slug={slug} />
+    </PageCard>
   );
 }

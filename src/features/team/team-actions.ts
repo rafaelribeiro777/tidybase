@@ -18,7 +18,7 @@ const memberSchema = z.object({
   name: zReq(100),
   phone: zPhoneOpt,
   email: zEmailOpt,
-  color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "validation.invalid").default("#14a37f"),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "validation.invalid").default("#A87E26"),
   position: z.enum(["SUPERVISOR", "EMPLOYEE"]),
   payType: z.enum(PAY_TYPES),
   hourlyCostCents: zMoneyOpt,

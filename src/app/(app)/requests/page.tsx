@@ -54,12 +54,12 @@ export default async function QuoteRequestsPage({ searchParams }: { searchParams
           )}
         </div>
       </Card>
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
         {["OPEN", ...REQUEST_STATUSES, "ALL"].map((s) => (
           <Link
             key={s}
             href={`/requests?status=${s}`}
-            className={cn("rounded-full border px-3 py-1 text-sm", filter === s ? "border-gray-900 bg-gray-900 text-white" : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50")}
+            className={cn("shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-sm font-medium transition", filter === s ? "border-ink bg-ink text-white shadow-soft" : "border-gray-300 bg-white text-gray-700 hover:border-gray-400 hover:bg-gray-50")}
           >
             {s === "OPEN" ? t("requests.filterOpen") : s === "ALL" ? t("common.all") : t(`requests.status.${s}`)}
             {s !== "OPEN" && s !== "ALL" && counts[s] > 0 && <span className="ml-1 opacity-70">{counts[s]}</span>}
@@ -78,7 +78,7 @@ export default async function QuoteRequestsPage({ searchParams }: { searchParams
                 <th className={`${th} hidden md:table-cell`}>{t("requests.what")}</th>
                 <th className={`${th} hidden sm:table-cell`}>{t("requests.received")}</th>
                 <th className={`${th} text-right`}>{t("requests.price")}</th>
-                <th className={th}>{t("customers.status")}</th>
+                <th className={`${th} hidden sm:table-cell`}>{t("customers.status")}</th>
               </tr>
             </thead>
             <tbody>
@@ -90,7 +90,7 @@ export default async function QuoteRequestsPage({ searchParams }: { searchParams
                     </Link>
                   </td>
                   <td className={td}>
-                    <Link href={`/requests/${r.id}`} className="hover:underline">
+                    <Link href={`/requests/${r.id}`} className="font-medium text-gray-900 hover:text-brand-700 hover:underline">
                       {r.contactName}
                     </Link>
                     <span className="ml-2 inline-flex items-center gap-2 text-xs text-gray-500">
@@ -101,12 +101,15 @@ export default async function QuoteRequestsPage({ searchParams }: { searchParams
                       )}
                       {r._count.messages > 0 && <Badge tone="orange">{t("requests.newReplies", { count: r._count.messages })}</Badge>}
                     </span>
+                    <span className="mt-1 block sm:hidden">
+                      <Badge tone={REQUEST_TONES[r.st]}>{t(`requests.status.${r.st}`)}</Badge>
+                    </span>
                   </td>
                   <td className={`${td} hidden text-gray-600 md:table-cell`}>
                     {t(`portal.cleaningTypes.${r.cleaningType}`)} · {t(`portal.frequencies.${r.frequency}`)}
                   </td>
-                  <td className={`${td} hidden text-gray-600 sm:table-cell`}>{fmt.dateTime(r.createdAt)}</td>
-                  <td className={`${td} text-right tabular-nums`}>
+                  <td className={`${td} hidden whitespace-nowrap text-gray-600 sm:table-cell`}>{fmt.dateTime(r.createdAt)}</td>
+                  <td className={`${td} whitespace-nowrap text-right tabular-nums`}>
                     {r.quote ? (
                       fmt.money(r.quote.totalCents)
                     ) : r.estimates[0] ? (
@@ -117,7 +120,7 @@ export default async function QuoteRequestsPage({ searchParams }: { searchParams
                       "—"
                     )}
                   </td>
-                  <td className={td}>
+                  <td className={`${td} hidden whitespace-nowrap sm:table-cell`}>
                     <Badge tone={REQUEST_TONES[r.st]}>{t(`requests.status.${r.st}`)}</Badge>
                   </td>
                 </tr>

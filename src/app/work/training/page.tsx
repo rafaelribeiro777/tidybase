@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, GraduationCap } from "lucide-react";
+import { CheckCircle2, ChevronRight, GraduationCap } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireWorker } from "@/lib/context";
 import { assignmentStatus } from "@/features/training/training";
@@ -34,19 +34,27 @@ export default async function MyTrainingPage() {
 
   const Row = ({ a }: { a: (typeof rows)[number] }) => (
     <li>
-      <Link href={`/work/training/${a.id}`} className="flex items-center gap-3 px-5 py-3.5 hover:bg-gray-50">
-        <GraduationCap className="h-5 w-5 shrink-0 text-brand-600" />
+      <Link href={`/work/training/${a.id}`} className="flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-gray-50 active:bg-gray-100">
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ${a.status === "COMPLETED" ? "bg-emerald-50 ring-emerald-100" : "bg-brand-50 ring-brand-100"}`}>
+          {a.status === "COMPLETED" ? <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-hidden /> : <GraduationCap className="h-5 w-5 text-brand-700" aria-hidden />}
+        </span>
         <span className="min-w-0 flex-1">
           <span className="block font-medium text-gray-900">{a.courseVersion.title}</span>
           <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-gray-500">
             <Badge tone={TONES[a.st as keyof typeof TONES] ?? "gray"}>{t(`training.statuses.${a.st}`)}</Badge>
-            <span>{a.required ? t("training.mandatory") : t("training.optional")}</span>
-            {a.status !== "COMPLETED" && a.dueDate && <span>· {t("training.dueOn", { date: fmt.date(a.dueDate) })}</span>}
-            {a.completedAt && <span>· {fmt.date(a.completedAt.toISOString().slice(0, 10))}</span>}
-            {a.courseVersion.estimatedMinutes ? <span>· {t("training.minutesShort", { count: a.courseVersion.estimatedMinutes })}</span> : null}
+            <span>
+              {[
+                a.required ? t("training.mandatory") : t("training.optional"),
+                a.status !== "COMPLETED" && a.dueDate ? t("training.dueOn", { date: fmt.date(a.dueDate) }) : null,
+                a.completedAt ? fmt.date(a.completedAt.toISOString().slice(0, 10)) : null,
+                a.courseVersion.estimatedMinutes ? t("training.minutesShort", { count: a.courseVersion.estimatedMinutes }) : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
           </span>
         </span>
-        <ChevronRight className="h-4 w-4 text-gray-300" />
+        <ChevronRight className="h-4 w-4 shrink-0 text-gray-400" aria-hidden />
       </Link>
     </li>
   );

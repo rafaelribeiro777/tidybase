@@ -67,7 +67,9 @@ export function AppShell({
             <item.icon className={cn("h-[18px] w-[18px]", active ? "text-brand-500" : "text-gray-400")} aria-hidden />
             <span className="flex-1">{t(item.key)}</span>
             {badge > 0 && (
-              <span className="rounded-full bg-brand-500 px-1.5 text-xs font-semibold text-ink">{badge}</span>
+              <span className="min-w-[1.25rem] rounded-full bg-brand-500 px-1.5 text-center text-xs font-semibold leading-5 text-ink tabular-nums">
+                {badge > 99 ? "99+" : badge}
+              </span>
             )}
           </Link>
         );
@@ -123,7 +125,7 @@ export function AppShell({
       </div>
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-gray-900/30" onClick={() => setOpen(false)} />
+          <div className="absolute inset-0 bg-gray-900/40 backdrop-blur-[2px]" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-ink shadow-xl">
             <div className="flex items-start justify-between pr-3">
               {brand}

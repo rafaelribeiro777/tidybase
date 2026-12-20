@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, ChevronRight, ClipboardList, CreditCard, MessageCircle, Sparkles, UserRound } from "lucide-react";
+import { CalendarDays, ChevronRight, ClipboardList, Clock, CreditCard, MapPin, MessageCircle, Repeat, Sparkles, UserRound } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireCustomer } from "@/features/portal/customer-auth";
 import { endTime } from "@/lib/dates";
@@ -9,6 +9,8 @@ import { REQUEST_TONES, requestStatus } from "@/features/portal/portal-constants
 import { listMyAppointments, listMyRequests, resolveSupervisor } from "@/features/portal/portal-data";
 import { renderNotification } from "@/features/messaging/notify";
 import { Badge, Card, LinkButton } from "@/components/ui";
+import { InfoRow } from "@/features/portal/info-row";
+import { Honeycomb } from "@/components/logo";
 
 export async function generateMetadata() {
   const { t } = await requireCustomer();
@@ -39,42 +41,40 @@ export default async function PortalHome() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">{t("portal.home.hello", { name: first })}</h1>
+        <h1 className="text-[1.75rem] font-semibold leading-tight tracking-tight text-gray-900">{t("portal.home.hello", { name: first })}</h1>
         <p className="mt-1 text-sm text-gray-500">{t("portal.home.subtitle", { company: c.company.name })}</p>
       </div>
 
       {next ? (
         <Card className="overflow-hidden" padded={false}>
-          <div className="bg-ink px-5 py-4 text-white">
-            <p className="text-xs font-medium uppercase tracking-wide text-brand-500">{t("portal.home.nextCleaning")}</p>
-            <p className="mt-1 text-xl font-semibold first-letter:uppercase">{fmt.date(next.date, "full")}</p>
-            <p className="text-gray-200">
+          <div className="relative overflow-hidden bg-ink px-5 py-5 text-white sm:px-6">
+            <Honeycomb className="-right-10 -top-16 h-48 opacity-20" />
+            <p className="relative flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand-500">
+              <CalendarDays className="h-3.5 w-3.5" aria-hidden />
+              {t("portal.home.nextCleaning")}
+            </p>
+            <p className="relative mt-2 text-xl font-semibold leading-snug first-letter:uppercase sm:text-2xl">{fmt.date(next.date, "full")}</p>
+            <p className="relative mt-0.5 flex items-center gap-1.5 text-white/75">
+              <Clock className="h-4 w-4" aria-hidden />
               {fmt.time(next.startTime)} – {fmt.time(endTime(next.startTime, next.durationMin))}
             </p>
           </div>
-          <dl className="grid gap-3 px-5 py-4 text-sm sm:grid-cols-2">
-            <div>
-              <dt className="text-xs uppercase tracking-wide text-gray-500">{t("portal.schedule.service")}</dt>
-              <dd className="text-gray-900">{next.serviceType?.name ?? t("invoices.cleaningService")}</dd>
-            </div>
-            <div>
-              <dt className="text-xs uppercase tracking-wide text-gray-500">{t("portal.schedule.frequency")}</dt>
-              <dd className="text-gray-900">{next.series ? describeRecurrence(t, next.series) : (plan ?? t("frequency.ONE_TIME"))}</dd>
-            </div>
-            <div className="sm:col-span-2">
-              <dt className="text-xs uppercase tracking-wide text-gray-500">{t("portal.schedule.address")}</dt>
-              <dd className="text-gray-900">{formatAddress(next.property)}</dd>
-            </div>
-            <div className="flex items-center gap-2 sm:col-span-2">
+          <dl className="grid gap-4 px-5 py-5 text-sm sm:grid-cols-2 sm:px-6">
+            <InfoRow icon={Sparkles} label={t("portal.schedule.service")} value={next.serviceType?.name ?? t("invoices.cleaningService")} />
+            <InfoRow icon={Repeat} label={t("portal.schedule.frequency")} value={next.series ? describeRecurrence(t, next.series) : (plan ?? t("frequency.ONE_TIME"))} />
+            <InfoRow icon={MapPin} label={t("portal.schedule.address")} value={formatAddress(next.property)} className="sm:col-span-2" />
+            <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
               <Badge tone={APPOINTMENT_TONES[next.status]}>{t(`portal.visitStatus.${next.status}`)}</Badge>
               {next.scheduleRequests.length > 0 && <Badge tone="orange">{t("portal.schedule.changeRequested")}</Badge>}
             </div>
           </dl>
-          <div className="border-t border-gray-100 px-5 py-3">
-            <Link href={`/portal/schedule/${next.id}`} className="inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline">
-              {t("portal.home.visitDetails")} <ChevronRight className="h-4 w-4" />
-            </Link>
-          </div>
+          <Link
+            href={`/portal/schedule/${next.id}`}
+            className="group flex items-center justify-between border-t border-gray-100 px-5 py-3.5 text-sm font-medium text-brand-700 transition-colors hover:bg-gray-50 sm:px-6"
+          >
+            {t("portal.home.visitDetails")}
+            <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+          </Link>
         </Card>
       ) : (
         <Card>
@@ -141,9 +141,18 @@ export default async function PortalHome() {
 
       <div className="grid grid-cols-2 gap-3">
         {quick.map((q) => (
-          <Link key={q.href} href={q.href} className="flex min-h-[5.5rem] flex-col justify-between rounded-2xl border border-gray-200 bg-white p-4 shadow-soft transition hover:border-brand-500">
-            <q.icon className="h-6 w-6 text-brand-600" />
-            <span className="text-sm font-medium text-gray-900">{q.label}</span>
+          <Link
+            key={q.href}
+            href={q.href}
+            className="group flex min-h-[6rem] flex-col justify-between gap-3 rounded-2xl border border-gray-200/80 bg-white p-4 shadow-soft transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-lift"
+          >
+            <span className="flex items-center justify-between">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 ring-1 ring-inset ring-brand-100">
+                <q.icon className="h-5 w-5 text-brand-600" aria-hidden />
+              </span>
+              <ChevronRight className="h-4 w-4 text-gray-400 transition-transform group-hover:translate-x-0.5" aria-hidden />
+            </span>
+            <span className="text-sm font-medium leading-snug text-gray-900">{q.label}</span>
           </Link>
         ))}
       </div>
@@ -151,3 +160,4 @@ export default async function PortalHome() {
     </div>
   );
 }
+

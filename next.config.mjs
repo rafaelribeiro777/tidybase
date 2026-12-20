@@ -10,6 +10,8 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // The floating Next.js dev badge covers the sidebar's account footer; errors still show in the overlay.
+  devIndicators: false,
   poweredByHeader: false,
   serverExternalPackages: ["@prisma/client", "nodemailer"],
   headers: async () => [

@@ -28,8 +28,8 @@ export function RespondToQuote({ requestId }: { requestId: string }) {
   const accept = mode === "ACCEPT";
   return (
     <ActionForm action={respondToQuote} onSuccess={() => router.refresh()} className="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
-      <input type="hidden" name="requestId" value={requestId} />
-      <input type="hidden" name="decision" value={mode} />
+      <input type="hidden" hidden name="requestId" value={requestId} />
+      <input type="hidden" hidden name="decision" value={mode} />
       <p className="text-sm font-medium text-gray-900">{accept ? t("portal.quote.acceptConfirm") : t("portal.quote.declineConfirm")}</p>
       {accept && <p className="text-sm text-gray-600">{t("portal.quote.acceptExplain")}</p>}
       <Textarea name="note" label={accept ? t("portal.quote.acceptNote") : t("portal.quote.declineNote")} rows={2} />

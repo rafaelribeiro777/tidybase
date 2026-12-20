@@ -62,14 +62,16 @@ export default async function MyProfilePage() {
         />
       </Card>
 
-      <section id="access" className="scroll-mt-24 rounded-xl border border-orange-200 bg-white shadow-soft">
-        <header className="flex items-center gap-2 border-b border-orange-100 bg-orange-50/60 px-5 py-3.5">
-          <KeyRound className="h-4 w-4 text-orange-700" />
-          <h2 className="text-sm font-semibold text-gray-900">{t("portal.access.title")}</h2>
+      <section id="access" className="scroll-mt-36 overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-soft">
+        <header className="flex items-center gap-2.5 border-b border-gray-100 bg-brand-50/60 px-5 py-3.5">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ink">
+            <KeyRound className="h-3.5 w-3.5 text-brand-500" aria-hidden />
+          </span>
+          <h2 className="text-[0.9375rem] font-semibold text-gray-900">{t("portal.access.title")}</h2>
         </header>
         <div className="space-y-4 p-5">
           <p className="text-sm text-gray-600">{t("portal.access.intro")}</p>
-          <p className="flex items-start gap-2 rounded-lg bg-gray-50 p-3 text-xs text-gray-600">
+          <p className="flex items-start gap-2 rounded-xl bg-gray-50 p-3 text-xs leading-relaxed text-gray-600 ring-1 ring-inset ring-gray-100">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> {t("portal.access.security")}
           </p>
           {properties.length === 0 ? (

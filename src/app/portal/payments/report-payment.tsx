@@ -30,7 +30,7 @@ export function ReportPayment({ invoiceId, maxCents, today, methods }: { invoice
       }}
       className="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-4"
     >
-      <input type="hidden" name="invoiceId" value={invoiceId} />
+      <input type="hidden" hidden name="invoiceId" value={invoiceId} />
       <p className="text-sm text-gray-600">{t("portal.payments.iSentHelp")}</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <Select name="methodId" label={t("portal.payments.method")} options={methods.map((m) => ({ value: m.id, label: m.label }))} required />

@@ -49,7 +49,9 @@ export function CustomerChat({
   const [composing, setComposing] = useState(messages.length > 0);
   const [formKey, setFormKey] = useState(0);
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "nearest" });
+    // Scroll only the thread's own box: scrollIntoView would also scroll the whole page on phones.
+    const box = end.current?.parentElement;
+    if (box) box.scrollTop = box.scrollHeight;
   }, [messages.length]);
   useEffect(() => {
     const i = setInterval(() => router.refresh(), 20000);

@@ -353,7 +353,9 @@
         "APPLE_PAY": "Apple Pay",
         "IN_APP": "Pago en la app",
         "OTHER": "Otro"
-      }
+      },
+      "paidInvoices": "Facturas pagadas",
+      "balanceDue": "Saldo pendiente"
     },
     "profile": {
       "subtitle": "Mantén tus datos actualizados.",
@@ -425,6 +427,9 @@
     },
     "notifications": {
       "empty": "Aún no hay notificaciones."
+    },
+    "visit": {
+      "title": "Detalles de la visita"
     }
   },
   "requests": {
@@ -572,47 +577,164 @@
     "empty": "Aún no hay notificaciones.",
     "openPortal": "Abrir tu cuenta",
     "admin": {
-      "newRequest": { "title": "Nueva solicitud de cotización n.º {number}", "body": "{name} solicitó una cotización." },
-      "requestReply": { "title": "Respuesta en la solicitud n.º {number}", "body": "{name} envió un mensaje sobre su solicitud de cotización." },
-      "quoteAccepted": { "title": "Cotización n.º {number} aceptada", "body": "{name} aceptó la cotización. Confirma su primera limpieza." },
-      "quoteDeclined": { "title": "Cotización n.º {number} rechazada", "body": "{name} rechazó la cotización." },
-      "cancelRequest": { "title": "Solicitud de cancelación", "body": "{name} pidió cancelar la limpieza del {visitDate} a las {visitTime}." },
-      "rescheduleRequest": { "title": "Solicitud de cambio de horario", "body": "{name} pidió mover la limpieza del {visitDate} a las {visitTime}." },
-      "addressChanged": { "title": "Cambio de dirección", "body": "{name} cambió su dirección de servicio. Limpiezas próximas a revisar: {count}." },
-      "addressAdded": { "title": "Nueva dirección", "body": "{name} agregó una dirección de servicio." },
-      "customerMessageNew": { "title": "Nueva conversación de cliente", "body": "{name} envió un primer mensaje a {supervisor}." },
-      "customerMessage": { "title": "Mensaje de cliente", "body": "{name} escribió a {supervisor}." },
-      "homeAccessUpdated": { "title": "Instrucciones de acceso actualizadas", "body": "{name} actualizó las instrucciones de acceso a su casa." },
-      "paymentSubmitted": { "title": "Pago por confirmar", "body": "{name} informa que pagó {amountCents} de la factura n.º {number}. Confirma cuando lo recibas." },
-      "accountLinkPending": { "title": "Registro en el portal por confirmar", "body": "{name} se registró con datos que coinciden con un cliente existente. Confirma que sea esa persona." },
-      "newCustomer": { "title": "Nueva cuenta en el portal", "body": "{name} creó una cuenta de cliente." },
-      "estimateReady": { "title": "Estimación lista para revisar", "body": "Hay una estimación preliminar de la solicitud n.º {number} lista para tu revisión." }
+      "newRequest": {
+        "title": "Nueva solicitud de cotización n.º {number}",
+        "body": "{name} solicitó una cotización."
+      },
+      "requestReply": {
+        "title": "Respuesta en la solicitud n.º {number}",
+        "body": "{name} envió un mensaje sobre su solicitud de cotización."
+      },
+      "quoteAccepted": {
+        "title": "Cotización n.º {number} aceptada",
+        "body": "{name} aceptó la cotización. Confirma su primera limpieza."
+      },
+      "quoteDeclined": {
+        "title": "Cotización n.º {number} rechazada",
+        "body": "{name} rechazó la cotización."
+      },
+      "cancelRequest": {
+        "title": "Solicitud de cancelación",
+        "body": "{name} pidió cancelar la limpieza del {visitDate} a las {visitTime}."
+      },
+      "rescheduleRequest": {
+        "title": "Solicitud de cambio de horario",
+        "body": "{name} pidió mover la limpieza del {visitDate} a las {visitTime}."
+      },
+      "addressChanged": {
+        "title": "Cambio de dirección",
+        "body": "{name} cambió su dirección de servicio. Limpiezas próximas a revisar: {count}."
+      },
+      "addressAdded": {
+        "title": "Nueva dirección",
+        "body": "{name} agregó una dirección de servicio."
+      },
+      "customerMessageNew": {
+        "title": "Nueva conversación de cliente",
+        "body": "{name} envió un primer mensaje a {supervisor}."
+      },
+      "customerMessage": {
+        "title": "Mensaje de cliente",
+        "body": "{name} escribió a {supervisor}."
+      },
+      "homeAccessUpdated": {
+        "title": "Instrucciones de acceso actualizadas",
+        "body": "{name} actualizó las instrucciones de acceso a su casa."
+      },
+      "paymentSubmitted": {
+        "title": "Pago por confirmar",
+        "body": "{name} informa que pagó {amountCents} de la factura n.º {number}. Confirma cuando lo recibas."
+      },
+      "accountLinkPending": {
+        "title": "Registro en el portal por confirmar",
+        "body": "{name} se registró con datos que coinciden con un cliente existente. Confirma que sea esa persona."
+      },
+      "newCustomer": {
+        "title": "Nueva cuenta en el portal",
+        "body": "{name} creó una cuenta de cliente."
+      },
+      "estimateReady": {
+        "title": "Estimación lista para revisar",
+        "body": "Hay una estimación preliminar de la solicitud n.º {number} lista para tu revisión."
+      }
     },
     "customer": {
-      "requestReceived": { "title": "Solicitud de cotización recibida", "body": "Recibimos tu solicitud n.º {number}. Nuestro equipo la revisará y te responderá en breve." },
-      "followUp": { "title": "Algunas preguntas sobre tu solicitud", "body": "Responde un par de preguntas sobre la solicitud n.º {number}." },
-      "prelimEstimate": { "title": "Estimación preliminar lista", "body": "Tu estimación preliminar de la solicitud n.º {number} es {totalCents}. El precio final requiere la aprobación de la empresa." },
-      "infoRequired": { "title": "Se necesita más información", "body": "Necesitamos un poco más de información sobre la solicitud n.º {number}." },
-      "requestMessage": { "title": "Nuevo mensaje sobre tu solicitud", "body": "Tienes un nuevo mensaje sobre la solicitud n.º {number}." },
-      "requestDeclined": { "title": "Novedades de tu solicitud", "body": "No podemos ofrecer el servicio de la solicitud n.º {number}. Mira el mensaje para más detalles." },
-      "quoteReady": { "title": "Tu cotización está lista", "body": "Cotización n.º {number}: {totalCents}. Revísala y acéptala antes del {expiresDate}." },
-      "quoteAccepted": { "title": "Cotización aceptada", "body": "¡Gracias por aceptar la cotización n.º {number}! Pronto confirmaremos la fecha de tu primera limpieza." },
-      "quoteDeclined": { "title": "Cotización rechazada", "body": "Rechazaste la cotización n.º {number}. Puedes pedir una nueva cuando quieras." },
-      "appointmentConfirmed": { "title": "Limpieza confirmada", "body": "Tu limpieza está confirmada para el {visitDate} a las {visitTime}." },
-      "appointmentConfirmedRecurring": { "title": "Plan de limpieza confirmado", "body": "Tus limpiezas están confirmadas ({frequency}), a partir del {visitDate} a las {visitTime}." },
-      "appointmentRescheduled": { "title": "Limpieza reprogramada", "body": "Tu limpieza del {oldDate} a las {oldTime} pasó al {visitDate} a las {visitTime}." },
-      "appointmentCancelled": { "title": "Limpieza cancelada", "body": "Se canceló tu limpieza del {visitDate} a las {visitTime}." },
-      "supervisorReplied": { "title": "Nuevo mensaje", "body": "{name} respondió a tu mensaje." },
-      "invoiceIssued": { "title": "Nueva factura", "body": "La factura n.º {number} por {amountCents} vence el {dueDate}." },
-      "paymentConfirmed": { "title": "Pago confirmado", "body": "Recibimos tu pago de {amountCents} de la factura n.º {number}. ¡Gracias!" },
-      "paymentNotReceived": { "title": "Pago no encontrado", "body": "No pudimos confirmar tu pago de {amountCents} de la factura n.º {number}. Por favor contáctanos." },
-      "profileUpdated": { "title": "Perfil actualizado", "body": "Se actualizó la información de tu perfil." },
-      "addressChanged": { "title": "Cambio de dirección recibido", "body": "Revisaremos si tus próximas limpiezas deben usar tu nueva dirección." },
-      "addressApplied": { "title": "Dirección actualizada para tus limpiezas", "body": "Tus próximas limpiezas ahora usan tu nueva dirección ({count})." },
-      "addressKept": { "title": "Cambio de dirección revisado", "body": "Tus limpiezas programadas se mantienen en la dirección en que se reservaron." },
-      "accountVerified": { "title": "Cuenta confirmada", "body": "Tu cuenta está confirmada. Ya puedes ver tus limpiezas, facturas y mensajes." },
-      "scheduleRequestDone": { "title": "Atendimos tu solicitud de agenda", "body": "Atendimos tu solicitud sobre la limpieza del {visitDate}. Revisa tu agenda." },
-      "scheduleRequestDeclined": { "title": "Solicitud de agenda rechazada", "body": "No pudimos cambiar la limpieza del {visitDate}. {response}" }
+      "requestReceived": {
+        "title": "Solicitud de cotización recibida",
+        "body": "Recibimos tu solicitud n.º {number}. Nuestro equipo la revisará y te responderá en breve."
+      },
+      "followUp": {
+        "title": "Algunas preguntas sobre tu solicitud",
+        "body": "Responde un par de preguntas sobre la solicitud n.º {number}."
+      },
+      "prelimEstimate": {
+        "title": "Estimación preliminar lista",
+        "body": "Tu estimación preliminar de la solicitud n.º {number} es {totalCents}. El precio final requiere la aprobación de la empresa."
+      },
+      "infoRequired": {
+        "title": "Se necesita más información",
+        "body": "Necesitamos un poco más de información sobre la solicitud n.º {number}."
+      },
+      "requestMessage": {
+        "title": "Nuevo mensaje sobre tu solicitud",
+        "body": "Tienes un nuevo mensaje sobre la solicitud n.º {number}."
+      },
+      "requestDeclined": {
+        "title": "Novedades de tu solicitud",
+        "body": "No podemos ofrecer el servicio de la solicitud n.º {number}. Mira el mensaje para más detalles."
+      },
+      "quoteReady": {
+        "title": "Tu cotización está lista",
+        "body": "Cotización n.º {number}: {totalCents}. Revísala y acéptala antes del {expiresDate}."
+      },
+      "quoteAccepted": {
+        "title": "Cotización aceptada",
+        "body": "¡Gracias por aceptar la cotización n.º {number}! Pronto confirmaremos la fecha de tu primera limpieza."
+      },
+      "quoteDeclined": {
+        "title": "Cotización rechazada",
+        "body": "Rechazaste la cotización n.º {number}. Puedes pedir una nueva cuando quieras."
+      },
+      "appointmentConfirmed": {
+        "title": "Limpieza confirmada",
+        "body": "Tu limpieza está confirmada para el {visitDate} a las {visitTime}."
+      },
+      "appointmentConfirmedRecurring": {
+        "title": "Plan de limpieza confirmado",
+        "body": "Tus limpiezas están confirmadas ({frequency}), a partir del {visitDate} a las {visitTime}."
+      },
+      "appointmentRescheduled": {
+        "title": "Limpieza reprogramada",
+        "body": "Tu limpieza del {oldDate} a las {oldTime} pasó al {visitDate} a las {visitTime}."
+      },
+      "appointmentCancelled": {
+        "title": "Limpieza cancelada",
+        "body": "Se canceló tu limpieza del {visitDate} a las {visitTime}."
+      },
+      "supervisorReplied": {
+        "title": "Nuevo mensaje",
+        "body": "{name} respondió a tu mensaje."
+      },
+      "invoiceIssued": {
+        "title": "Nueva factura",
+        "body": "La factura n.º {number} por {amountCents} vence el {dueDate}."
+      },
+      "paymentConfirmed": {
+        "title": "Pago confirmado",
+        "body": "Recibimos tu pago de {amountCents} de la factura n.º {number}. ¡Gracias!"
+      },
+      "paymentNotReceived": {
+        "title": "Pago no encontrado",
+        "body": "No pudimos confirmar tu pago de {amountCents} de la factura n.º {number}. Por favor contáctanos."
+      },
+      "profileUpdated": {
+        "title": "Perfil actualizado",
+        "body": "Se actualizó la información de tu perfil."
+      },
+      "addressChanged": {
+        "title": "Cambio de dirección recibido",
+        "body": "Revisaremos si tus próximas limpiezas deben usar tu nueva dirección."
+      },
+      "addressApplied": {
+        "title": "Dirección actualizada para tus limpiezas",
+        "body": "Tus próximas limpiezas ahora usan tu nueva dirección ({count})."
+      },
+      "addressKept": {
+        "title": "Cambio de dirección revisado",
+        "body": "Tus limpiezas programadas se mantienen en la dirección en que se reservaron."
+      },
+      "accountVerified": {
+        "title": "Cuenta confirmada",
+        "body": "Tu cuenta está confirmada. Ya puedes ver tus limpiezas, facturas y mensajes."
+      },
+      "scheduleRequestDone": {
+        "title": "Atendimos tu solicitud de agenda",
+        "body": "Atendimos tu solicitud sobre la limpieza del {visitDate}. Revisa tu agenda."
+      },
+      "scheduleRequestDeclined": {
+        "title": "Solicitud de agenda rechazada",
+        "body": "No pudimos cambiar la limpieza del {visitDate}. {response}"
+      }
     }
   },
   "pset": {

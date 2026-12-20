@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
-import { ArrowRight, Camera, ClipboardList, LogIn, MessageSquareText } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Camera, ClipboardList, LogIn, MessageSquareText, ShieldCheck } from "lucide-react";
 import { db } from "@/lib/db";
 import { getPublicLocale } from "@/lib/context";
 import { getCustomer } from "@/features/portal/customer-auth";
 import { createTranslator } from "@/lib/i18n/translate";
-import { LinkButton } from "@/components/ui";
+import { Honeycomb } from "@/components/logo";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -27,44 +28,61 @@ export default async function CompanyLandingPage({ params }: { params: Promise<{
     { icon: MessageSquareText, title: t("portal.landing.step3"), text: t("portal.landing.step3Text") },
   ];
   return (
-    <div className="space-y-8">
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-soft sm:p-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">{t("portal.landing.title")}</h1>
-        <p className="mt-2 text-gray-600">{t("portal.landing.subtitle", { company: company.name })}</p>
+    <div className="space-y-6 sm:space-y-8">
+      <div className="relative overflow-hidden rounded-3xl bg-ink p-6 text-white shadow-lift sm:p-10">
+        <Honeycomb className="-right-24 -top-24 h-80 opacity-20 sm:-right-16" />
+        <div className="relative max-w-xl">
+          <h1 className="text-[1.875rem] font-semibold leading-tight tracking-tight sm:text-4xl">{t("portal.landing.title")}</h1>
+          <p className="mt-3 text-base leading-relaxed text-white/75">{t("portal.landing.subtitle", { company: company.name })}</p>
+        </div>
         {!company.bookingEnabled ? (
-          <p className="mt-6 rounded-lg bg-gray-50 p-4 text-sm text-gray-600">{t("bookings.unavailable")}</p>
+          <p className="relative mt-6 rounded-xl bg-white/10 p-4 text-sm text-white/85">{t("bookings.unavailable")}</p>
         ) : mine ? (
-          <div className="mt-6 flex flex-wrap gap-3">
-            <LinkButton href="/portal/quote" size="lg" icon={ArrowRight}>
+          <div className="relative mt-7 flex flex-col gap-3 sm:flex-row">
+            <Link href="/portal/quote" className={heroPrimary}>
               {t("portal.home.requestQuote")}
-            </LinkButton>
-            <LinkButton href="/portal" size="lg" variant="secondary">
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+            <Link href="/portal" className={heroSecondary}>
               {t("portal.landing.goToPortal")}
-            </LinkButton>
+            </Link>
           </div>
         ) : (
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <LinkButton href={`/book/${company.slug}/register?next=/portal/quote`} size="lg" icon={ArrowRight} className="h-12">
+          <div className="relative mt-7 flex flex-col gap-3 sm:flex-row">
+            <Link href={`/book/${company.slug}/register?next=/portal/quote`} className={heroPrimary}>
               {t("portal.landing.start")}
-            </LinkButton>
-            <LinkButton href={`/book/${company.slug}/login`} size="lg" variant="secondary" icon={LogIn} className="h-12">
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+            <Link href={`/book/${company.slug}/login`} className={heroSecondary}>
+              <LogIn className="h-4 w-4" aria-hidden />
               {t("portal.landing.signIn")}
-            </LinkButton>
+            </Link>
           </div>
         )}
       </div>
-      <ol className="grid gap-3 sm:grid-cols-3">
+      <ol className="grid gap-3 sm:grid-cols-3 sm:gap-4">
         {steps.map((s, i) => (
-          <li key={i} className="rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-50 text-brand-700">
-              <s.icon className="h-5 w-5" />
+          <li key={i} className="flex gap-4 rounded-2xl border border-gray-200/80 bg-white p-5 shadow-soft sm:flex-col sm:gap-0">
+            <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-100">
+              <s.icon className="h-5 w-5" aria-hidden />
+              <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[0.6875rem] font-semibold text-brand-500">{i + 1}</span>
             </span>
-            <p className="mt-3 font-medium text-gray-900">{s.title}</p>
-            <p className="mt-1 text-sm text-gray-600">{s.text}</p>
+            <div className="min-w-0 sm:mt-4">
+              <p className="font-semibold text-gray-900">{s.title}</p>
+              <p className="mt-1 text-sm leading-relaxed text-gray-600">{s.text}</p>
+            </div>
           </li>
         ))}
       </ol>
-      <p className="text-center text-xs text-gray-500">{t("portal.landing.noObligation")}</p>
+      <p className="px-2 text-center text-sm text-gray-600">
+        <ShieldCheck className="mr-1.5 inline h-4 w-4 -translate-y-px align-middle text-brand-600" aria-hidden />
+        {t("portal.landing.noObligation")}
+      </p>
     </div>
   );
 }
+
+const heroBtn =
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 py-3 text-center text-[0.9375rem] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500";
+const heroPrimary = `${heroBtn} bg-brand-500 text-ink hover:bg-brand-400`;
+const heroSecondary = `${heroBtn} border border-white/20 bg-white/5 text-white hover:bg-white/10`;

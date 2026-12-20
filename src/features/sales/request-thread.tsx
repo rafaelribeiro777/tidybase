@@ -41,7 +41,9 @@ export function RequestThread({
   const end = useRef<HTMLDivElement>(null);
   const [count, setCount] = useState(0);
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "nearest" });
+    // Scroll only the thread's own box: scrollIntoView would also scroll the whole page on phones.
+    const box = end.current?.parentElement;
+    if (box) box.scrollTop = box.scrollHeight;
   }, [messages.length]);
   useTranslationRefresh(messages);
 

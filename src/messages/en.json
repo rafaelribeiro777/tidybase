@@ -100,7 +100,13 @@
     "forbidden": "You don't have permission to do that.",
     "noWorkerProfile": "Your account isn't linked to a team member profile yet. Please contact your manager.",
     "choosePassword": "Choose your own password",
-    "choosePasswordHint": "Your account at {company} was created with a temporary password. Enter it below and choose a new one."
+    "choosePasswordHint": "Your account at {company} was created with a temporary password. Enter it below and choose a new one.",
+    "heroTitle": "The calm way to run a cleaning business",
+    "heroText": "Schedules, team, quotes and invoices in one place, in English, Spanish and Portuguese.",
+    "heroPoint1": "Book cleanings and plan each day’s routes",
+    "heroPoint2": "Give your team a simple app for every job",
+    "heroPoint3": "Let customers request quotes and follow their cleanings",
+    "orDemo": "or explore the demo"
   },
   "demo": {
     "banner": "You're in the demo workspace. Everything here is sample data and is kept separate from real businesses.",
@@ -208,7 +214,11 @@
     "frequency": "How often",
     "every": "Every",
     "unit": "Unit",
-    "units": { "DAY": "Days", "WEEK": "Weeks", "MONTH": "Months" },
+    "units": {
+      "DAY": "Days",
+      "WEEK": "Weeks",
+      "MONTH": "Months"
+    },
     "endDate": "Last date",
     "endDateHint": "Leave empty to repeat with no end.",
     "recurringHint": "Upcoming visits are created automatically. You can skip or change any single visit later.",
@@ -224,13 +234,23 @@
     "endSeries": "Stop repeating from this visit",
     "endSeriesConfirm": "Remove this visit and all later visits in this series? Completed visits are kept.",
     "editWhich": "Which visits do you want to change?",
-    "scope": { "THIS": "This visit only", "FUTURE": "This and future visits", "ALL": "Entire series" },
+    "scope": {
+      "THIS": "This visit only",
+      "FUTURE": "This and future visits",
+      "ALL": "Entire series"
+    },
     "scopeHint": {
       "THIS": "Other visits stay the same.",
       "FUTURE": "Earlier visits stay the same.",
       "ALL": "Updates all upcoming visits. Completed visits are not changed."
     },
-    "actions": { "start": "Start", "complete": "Mark completed", "skip": "Skip this visit", "cancel": "Cancel", "reopen": "Reopen" },
+    "actions": {
+      "start": "Start",
+      "complete": "Mark completed",
+      "skip": "Skip this visit",
+      "cancel": "Cancel",
+      "reopen": "Reopen"
+    },
     "statusChanged": {
       "SCHEDULED": "Cleaning reopened.",
       "IN_PROGRESS": "Cleaning started.",
@@ -288,9 +308,26 @@
       "CANCELLED": "Cancelled",
       "SKIPPED": "Skipped"
     },
-    "invoice": { "DRAFT": "Draft", "SENT": "Sent", "PAID": "Paid", "OVERDUE": "Overdue", "CANCELLED": "Cancelled" },
-    "quote": { "DRAFT": "Draft", "SENT": "Sent", "APPROVED": "Approved", "REJECTED": "Rejected", "CONVERTED": "Scheduled", "EXPIRED": "Expired" },
-    "booking": { "PENDING": "Waiting for review", "APPROVED": "Approved", "DECLINED": "Declined" }
+    "invoice": {
+      "DRAFT": "Draft",
+      "SENT": "Sent",
+      "PAID": "Paid",
+      "OVERDUE": "Overdue",
+      "CANCELLED": "Cancelled"
+    },
+    "quote": {
+      "DRAFT": "Draft",
+      "SENT": "Sent",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "CONVERTED": "Scheduled",
+      "EXPIRED": "Expired"
+    },
+    "booking": {
+      "PENDING": "Waiting for review",
+      "APPROVED": "Approved",
+      "DECLINED": "Declined"
+    }
   },
   "customers": {
     "subtitle": "Everyone you clean for, with their homes and history.",
@@ -429,8 +466,17 @@
     "convertedNotice": "This quote was scheduled for {date}.",
     "empty": "No quotes yet",
     "emptyText": "Create a quote to send a professional estimate.",
-    "kind": { "SERVICE": "Service", "ADDON": "Extra", "CUSTOM": "Charge" },
-    "status": { "DRAFT": "Quote moved to draft.", "SENT": "Quote marked as sent.", "APPROVED": "Quote approved.", "REJECTED": "Quote marked as rejected." },
+    "kind": {
+      "SERVICE": "Service",
+      "ADDON": "Extra",
+      "CUSTOM": "Charge"
+    },
+    "status": {
+      "DRAFT": "Quote moved to draft.",
+      "SENT": "Quote marked as sent.",
+      "APPROVED": "Quote approved.",
+      "REJECTED": "Quote marked as rejected."
+    },
     "created": "Quote created.",
     "saved": "Quote saved.",
     "deleted": "Quote deleted.",
@@ -639,7 +685,11 @@
     "deleteConfirm": "Delete this product?",
     "deleted": "Product deleted.",
     "saved": "Product saved.",
-    "availability": { "IN_STOCK": "In stock", "OUT_OF_STOCK": "Out of stock", "UNKNOWN": "Unknown" },
+    "availability": {
+      "IN_STOCK": "In stock",
+      "OUT_OF_STOCK": "Out of stock",
+      "UNKNOWN": "Unknown"
+    },
     "categories": {
       "ALL_PURPOSE": "All-purpose cleaners",
       "DISINFECTANT": "Disinfectants",
@@ -655,7 +705,12 @@
       "VACUUM": "Vacuum accessories",
       "OTHER": "Other"
     },
-    "unitsPlural": { "count": "items", "rolls": "rolls", "sheets": "sheets", "pack": "packs" },
+    "unitsPlural": {
+      "count": "items",
+      "rolls": "rolls",
+      "sheets": "sheets",
+      "pack": "packs"
+    },
     "units": {
       "fl_oz": "fl oz",
       "gal": "gal",
@@ -758,7 +813,12 @@
     "exportTitle": "Export your data",
     "exportHint": "Download a complete copy of your business records at any time.",
     "exportAll": "Full backup (JSON)",
-    "exportCsv": { "customers": "Customers (CSV)", "appointments": "Cleanings (CSV)", "invoices": "Invoices (CSV)", "payments": "Payments (CSV)" },
+    "exportCsv": {
+      "customers": "Customers (CSV)",
+      "appointments": "Cleanings (CSV)",
+      "invoices": "Invoices (CSV)",
+      "payments": "Payments (CSV)"
+    },
     "backupNote": "Your data is stored in your company's private workspace. Download a backup regularly; server backups should also be scheduled by your hosting provider.",
     "integrationsTitle": "Integrations",
     "connected": "Connected",
@@ -808,7 +868,11 @@
     "compensation": "Pay",
     "compensationHint": "Used to calculate pay for each job and payroll statements. You can also set a fixed amount on any single job.",
     "payType": "Paid by",
-    "payTypes": { "HOURLY": "The hour", "PER_JOB": "The job", "PERCENT": "Percent of job price" },
+    "payTypes": {
+      "HOURLY": "The hour",
+      "PER_JOB": "The job",
+      "PERCENT": "Percent of job price"
+    },
     "hourlyRate": "Hourly rate",
     "perJob": "Amount per job",
     "payPercent": "Percent of job price (%)",
@@ -907,8 +971,16 @@
     "badTransition": "That status change isn't allowed.",
     "approvedBy": "Approved by {name} on {date}",
     "publishedOn": "Published {date}",
-    "statuses": { "DRAFT": "Draft", "APPROVED": "Approved", "PUBLISHED": "Published" },
-    "status": { "DRAFT": "Statement moved back to draft.", "APPROVED": "Statement approved.", "PUBLISHED": "Statement published to the team member." },
+    "statuses": {
+      "DRAFT": "Draft",
+      "APPROVED": "Approved",
+      "PUBLISHED": "Published"
+    },
+    "status": {
+      "DRAFT": "Statement moved back to draft.",
+      "APPROVED": "Statement approved.",
+      "PUBLISHED": "Statement published to the team member."
+    },
     "statusHint": {
       "DRAFT": "Draft — you can edit amounts and add adjustments. The team member can't see it yet.",
       "APPROVED": "Approved — publish it so the team member can see it, or move it back to draft to edit.",
@@ -941,7 +1013,11 @@
     "photos": "Photos",
     "noPhotos": "No photos yet.",
     "photoType": "Photo type",
-    "kind": { "BEFORE": "Before", "AFTER": "After", "ISSUE": "Issue" },
+    "kind": {
+      "BEFORE": "Before",
+      "AFTER": "After",
+      "ISSUE": "Issue"
+    },
     "choosePhotos": "Choose photos",
     "photosChosen": "{count} photo(s) selected",
     "upload": "Upload",
@@ -1037,7 +1113,12 @@
     "stop": "Stop {n}",
     "todayRoute": "Today's route in Google Maps",
     "todayRouteStops": "{count} stop(s) left, in route order",
-    "nav": { "jobs": "My jobs", "pay": "My pay", "messages": "Messages", "account": "Account" },
+    "nav": {
+      "jobs": "My jobs",
+      "pay": "My pay",
+      "messages": "Messages",
+      "account": "Account"
+    },
     "myJobs": "My jobs",
     "job": "Job",
     "supervisorIntro": "Your assigned jobs. Open a job for the address, stopwatch, checklist and photos.",
@@ -1076,7 +1157,11 @@
     "statusNotConfigured": "Email delivery isn't set up yet, so the message was saved to your outbox (Settings → Data) but not delivered.",
     "statusFailed": "The email could not be sent. Please try again.",
     "noCustomerEmail": "This customer has no email address. Add one to their profile first.",
-    "status": { "SENT": "Sent", "NOT_CONFIGURED": "Not delivered (email not set up)", "FAILED": "Failed" }
+    "status": {
+      "SENT": "Sent",
+      "NOT_CONFIGURED": "Not delivered (email not set up)",
+      "FAILED": "Failed"
+    }
   },
   "pdf": {
     "invoice": "Invoice",

@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { getPublicLocale } from "@/lib/context";
 import { geocodingAvailable } from "@/features/customers/geocode";
 import { createTranslator } from "@/lib/i18n/translate";
 import { RegisterForm } from "./register-form";
+import { PageCard, PageLink } from "../page-card";
 
 export async function generateMetadata() {
   const t = createTranslator(await getPublicLocale());
@@ -19,22 +19,21 @@ export default async function RegisterPage({ params, searchParams }: { params: P
   const locale = await getPublicLocale();
   const t = createTranslator(locale);
   return (
-    <div className="mx-auto max-w-xl">
-      <h1 className="text-2xl font-semibold tracking-tight text-gray-900">{t("portal.auth.registerTitle")}</h1>
-      <p className="mt-1 text-sm text-gray-600">{t("portal.auth.registerSubtitle", { company: company.name })}</p>
+    <PageCard
+      wide
+      title={t("portal.auth.registerTitle")}
+      subtitle={t("portal.auth.registerSubtitle", { company: company.name })}
+      footer={
+        <>
+          {t("portal.auth.haveAccount")} <PageLink href={`/book/${company.slug}/login`}>{t("portal.landing.signIn")}</PageLink>
+        </>
+      }
+    >
       {company.bookingEnabled ? (
-        <div className="mt-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-soft sm:p-6">
-          <RegisterForm slug={company.slug} locale={locale} next={next?.startsWith("/portal") ? next : "/portal"} geocoding={geocodingAvailable()} />
-        </div>
+        <RegisterForm slug={company.slug} locale={locale} next={next?.startsWith("/portal") ? next : "/portal"} geocoding={geocodingAvailable()} />
       ) : (
-        <p className="mt-6 rounded-lg border border-gray-200 bg-white p-6 text-sm text-gray-600">{t("bookings.unavailable")}</p>
+        <p className="text-sm text-gray-600">{t("bookings.unavailable")}</p>
       )}
-      <p className="mt-6 text-center text-sm text-gray-600">
-        {t("portal.auth.haveAccount")}{" "}
-        <Link href={`/book/${company.slug}/login`} className="font-medium text-brand-700 hover:underline">
-          {t("portal.landing.signIn")}
-        </Link>
-      </p>
-    </div>
+    </PageCard>
   );
 }

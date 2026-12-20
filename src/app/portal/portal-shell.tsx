@@ -45,7 +45,7 @@ export function PortalShell({
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
           <Link href="/portal" className="flex min-w-0 items-center gap-2.5">
             <CompanyMark name={companyName} logoUrl={logoUrl} className="h-9 w-9" />
-            <span className="truncate font-semibold text-gray-900">{companyName}</span>
+            <span className="line-clamp-2 text-[0.9375rem] font-semibold leading-tight text-gray-900 sm:line-clamp-1 sm:text-base">{companyName}</span>
           </Link>
           <div className="flex items-center gap-1">
             <LanguageSwitcher onChange={setCustomerLocale} className="hidden sm:flex" />
@@ -71,9 +71,10 @@ export function PortalShell({
             <Link
               key={n.href}
               href={n.href}
-              className={cn("flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium", active(n.href, n.exact) ? "bg-ink text-white" : "text-gray-600 hover:bg-gray-100")}
+              aria-current={active(n.href, n.exact) ? "page" : undefined}
+              className={cn("flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors", active(n.href, n.exact) ? "bg-ink text-white" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900")}
             >
-              <n.icon className="h-4 w-4" />
+              <n.icon className={cn("h-4 w-4", active(n.href, n.exact) && "text-brand-500")} />
               {t(n.key)}
               {n.badge && unread.messages > 0 && <span className="rounded-full bg-brand-500 px-1.5 text-xs text-ink">{unread.messages}</span>}
             </Link>
@@ -85,14 +86,20 @@ export function PortalShell({
       <main className="mx-auto max-w-3xl px-4 py-6">{children}</main>
       <footer className="mx-auto flex max-w-3xl flex-col items-center gap-5 px-4 pb-8 pt-2">
         <LanguageSwitcher onChange={setCustomerLocale} className="sm:hidden" />
-        <Logo className="h-7 opacity-80" />
+        <Logo className="h-6 opacity-70" />
       </footer>
       {/* Mobile tab bar: large, easy targets */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] sm:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-gray-200/80 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_-8px_rgba(66,48,11,.12)] backdrop-blur sm:hidden">
         {NAV.map((n) => (
-          <Link key={n.href} href={n.href} className={cn("relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium", active(n.href, n.exact) ? "text-brand-700" : "text-gray-500")}>
-            <n.icon className="h-6 w-6" />
-            {t(n.key)}
+          <Link
+            key={n.href}
+            href={n.href}
+            aria-current={active(n.href, n.exact) ? "page" : undefined}
+            className={cn("relative flex min-w-0 flex-col items-center gap-1 px-0.5 pb-2 pt-2.5 text-[11px] font-medium leading-tight", active(n.href, n.exact) ? "text-ink" : "text-gray-500")}
+          >
+            {active(n.href, n.exact) && <span aria-hidden className="absolute inset-x-[30%] top-0 h-0.5 rounded-full bg-brand-500" />}
+            <n.icon className={cn("h-6 w-6", active(n.href, n.exact) && "text-brand-600")} />
+            <span className="w-full truncate text-center">{t(n.key)}</span>
             {n.badge && unread.messages > 0 && <span className="absolute right-[22%] top-1.5 rounded-full bg-brand-500 px-1 text-[10px] text-ink">{unread.messages}</span>}
           </Link>
         ))}

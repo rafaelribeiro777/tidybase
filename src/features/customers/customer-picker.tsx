@@ -76,8 +76,9 @@ export function CustomerPropertyPicker({
 
   return (
     <div className="space-y-5">
-      <input type="hidden" name="customerMode" value={mode} />
       <div>
+        {/* The hidden field sits inside this block: as the wrapper's first child it would pick up space-y margin. */}
+        <input type="hidden" name="customerMode" value={mode} />
         <div className="mb-3 inline-flex rounded-lg bg-gray-100 p-1">
           {tab("existing", t("customers.existing"), mode, setMode)}
           {tab("new", t("customers.newCustomer"), mode, setMode)}

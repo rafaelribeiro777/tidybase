@@ -353,7 +353,9 @@
         "APPLE_PAY": "Apple Pay",
         "IN_APP": "In-app payment",
         "OTHER": "Other"
-      }
+      },
+      "paidInvoices": "Paid invoices",
+      "balanceDue": "Balance due"
     },
     "profile": {
       "subtitle": "Keep your details up to date.",
@@ -425,6 +427,9 @@
     },
     "notifications": {
       "empty": "No notifications yet."
+    },
+    "visit": {
+      "title": "Visit details"
     }
   },
   "requests": {
@@ -572,47 +577,164 @@
     "empty": "No notifications yet.",
     "openPortal": "Open your account",
     "admin": {
-      "newRequest": { "title": "New quote request #{number}", "body": "{name} requested a quote." },
-      "requestReply": { "title": "Reply on request #{number}", "body": "{name} sent a message about their quote request." },
-      "quoteAccepted": { "title": "Quote #{number} accepted", "body": "{name} accepted the quote. Confirm their first cleaning." },
-      "quoteDeclined": { "title": "Quote #{number} declined", "body": "{name} declined the quote." },
-      "cancelRequest": { "title": "Cancellation request", "body": "{name} asked to cancel the cleaning on {visitDate} at {visitTime}." },
-      "rescheduleRequest": { "title": "Reschedule request", "body": "{name} asked to move the cleaning on {visitDate} at {visitTime}." },
-      "addressChanged": { "title": "Address change", "body": "{name} changed their service address. Upcoming cleanings to review: {count}." },
-      "addressAdded": { "title": "New address", "body": "{name} added a service address." },
-      "customerMessageNew": { "title": "New customer conversation", "body": "{name} sent a first message to {supervisor}." },
-      "customerMessage": { "title": "Customer message", "body": "{name} wrote to {supervisor}." },
-      "homeAccessUpdated": { "title": "Home access instructions updated", "body": "{name} updated their home access instructions." },
-      "paymentSubmitted": { "title": "Payment to confirm", "body": "{name} reports paying {amountCents} for invoice #{number}. Confirm once received." },
-      "accountLinkPending": { "title": "Portal sign-up to confirm", "body": "{name} signed up with details matching an existing customer. Confirm it's them." },
-      "newCustomer": { "title": "New portal account", "body": "{name} created a customer account." },
-      "estimateReady": { "title": "Estimate ready for review", "body": "A preliminary estimate for request #{number} is ready for your review." }
+      "newRequest": {
+        "title": "New quote request #{number}",
+        "body": "{name} requested a quote."
+      },
+      "requestReply": {
+        "title": "Reply on request #{number}",
+        "body": "{name} sent a message about their quote request."
+      },
+      "quoteAccepted": {
+        "title": "Quote #{number} accepted",
+        "body": "{name} accepted the quote. Confirm their first cleaning."
+      },
+      "quoteDeclined": {
+        "title": "Quote #{number} declined",
+        "body": "{name} declined the quote."
+      },
+      "cancelRequest": {
+        "title": "Cancellation request",
+        "body": "{name} asked to cancel the cleaning on {visitDate} at {visitTime}."
+      },
+      "rescheduleRequest": {
+        "title": "Reschedule request",
+        "body": "{name} asked to move the cleaning on {visitDate} at {visitTime}."
+      },
+      "addressChanged": {
+        "title": "Address change",
+        "body": "{name} changed their service address. Upcoming cleanings to review: {count}."
+      },
+      "addressAdded": {
+        "title": "New address",
+        "body": "{name} added a service address."
+      },
+      "customerMessageNew": {
+        "title": "New customer conversation",
+        "body": "{name} sent a first message to {supervisor}."
+      },
+      "customerMessage": {
+        "title": "Customer message",
+        "body": "{name} wrote to {supervisor}."
+      },
+      "homeAccessUpdated": {
+        "title": "Home access instructions updated",
+        "body": "{name} updated their home access instructions."
+      },
+      "paymentSubmitted": {
+        "title": "Payment to confirm",
+        "body": "{name} reports paying {amountCents} for invoice #{number}. Confirm once received."
+      },
+      "accountLinkPending": {
+        "title": "Portal sign-up to confirm",
+        "body": "{name} signed up with details matching an existing customer. Confirm it's them."
+      },
+      "newCustomer": {
+        "title": "New portal account",
+        "body": "{name} created a customer account."
+      },
+      "estimateReady": {
+        "title": "Estimate ready for review",
+        "body": "A preliminary estimate for request #{number} is ready for your review."
+      }
     },
     "customer": {
-      "requestReceived": { "title": "Quote request received", "body": "We received your request #{number}. Our team will review it and get back to you shortly." },
-      "followUp": { "title": "A few questions about your request", "body": "Please answer a couple of questions about request #{number}." },
-      "prelimEstimate": { "title": "Preliminary estimate ready", "body": "Your preliminary estimate for request #{number} is {totalCents}. The final price requires approval by the business." },
-      "infoRequired": { "title": "More information needed", "body": "We need a little more information about request #{number}." },
-      "requestMessage": { "title": "New message about your request", "body": "You have a new message about request #{number}." },
-      "requestDeclined": { "title": "Update on your request", "body": "We're not able to offer the service for request #{number}. See the message for details." },
-      "quoteReady": { "title": "Your quote is ready", "body": "Quote #{number}: {totalCents}. Review and accept it by {expiresDate}." },
-      "quoteAccepted": { "title": "Quote accepted", "body": "Thanks for accepting quote #{number}! We'll confirm your first cleaning date soon." },
-      "quoteDeclined": { "title": "Quote declined", "body": "You declined quote #{number}. You can request a new quote anytime." },
-      "appointmentConfirmed": { "title": "Cleaning confirmed", "body": "Your cleaning is confirmed for {visitDate} at {visitTime}." },
-      "appointmentConfirmedRecurring": { "title": "Cleaning plan confirmed", "body": "Your cleanings are confirmed ({frequency}), starting {visitDate} at {visitTime}." },
-      "appointmentRescheduled": { "title": "Cleaning rescheduled", "body": "Your cleaning on {oldDate} at {oldTime} moved to {visitDate} at {visitTime}." },
-      "appointmentCancelled": { "title": "Cleaning cancelled", "body": "Your cleaning on {visitDate} at {visitTime} was cancelled." },
-      "supervisorReplied": { "title": "New message", "body": "{name} replied to your message." },
-      "invoiceIssued": { "title": "New invoice", "body": "Invoice #{number} for {amountCents} is due {dueDate}." },
-      "paymentConfirmed": { "title": "Payment confirmed", "body": "We received your payment of {amountCents} for invoice #{number}. Thank you!" },
-      "paymentNotReceived": { "title": "Payment not found", "body": "We couldn't confirm your payment of {amountCents} for invoice #{number}. Please contact us." },
-      "profileUpdated": { "title": "Profile updated", "body": "Your profile information was updated." },
-      "addressChanged": { "title": "Address change received", "body": "We'll review whether your upcoming cleanings should use your new address." },
-      "addressApplied": { "title": "Address updated for your cleanings", "body": "Your upcoming cleanings now use your new address ({count})." },
-      "addressKept": { "title": "Address change reviewed", "body": "Your scheduled cleanings stay at the address they were booked for." },
-      "accountVerified": { "title": "Account confirmed", "body": "Your account is confirmed. You can now see your cleanings, invoices and messages." },
-      "scheduleRequestDone": { "title": "Your schedule request was handled", "body": "We've handled your request about the cleaning on {visitDate}. Check your schedule." },
-      "scheduleRequestDeclined": { "title": "Schedule request declined", "body": "We couldn't change the cleaning on {visitDate}. {response}" }
+      "requestReceived": {
+        "title": "Quote request received",
+        "body": "We received your request #{number}. Our team will review it and get back to you shortly."
+      },
+      "followUp": {
+        "title": "A few questions about your request",
+        "body": "Please answer a couple of questions about request #{number}."
+      },
+      "prelimEstimate": {
+        "title": "Preliminary estimate ready",
+        "body": "Your preliminary estimate for request #{number} is {totalCents}. The final price requires approval by the business."
+      },
+      "infoRequired": {
+        "title": "More information needed",
+        "body": "We need a little more information about request #{number}."
+      },
+      "requestMessage": {
+        "title": "New message about your request",
+        "body": "You have a new message about request #{number}."
+      },
+      "requestDeclined": {
+        "title": "Update on your request",
+        "body": "We're not able to offer the service for request #{number}. See the message for details."
+      },
+      "quoteReady": {
+        "title": "Your quote is ready",
+        "body": "Quote #{number}: {totalCents}. Review and accept it by {expiresDate}."
+      },
+      "quoteAccepted": {
+        "title": "Quote accepted",
+        "body": "Thanks for accepting quote #{number}! We'll confirm your first cleaning date soon."
+      },
+      "quoteDeclined": {
+        "title": "Quote declined",
+        "body": "You declined quote #{number}. You can request a new quote anytime."
+      },
+      "appointmentConfirmed": {
+        "title": "Cleaning confirmed",
+        "body": "Your cleaning is confirmed for {visitDate} at {visitTime}."
+      },
+      "appointmentConfirmedRecurring": {
+        "title": "Cleaning plan confirmed",
+        "body": "Your cleanings are confirmed ({frequency}), starting {visitDate} at {visitTime}."
+      },
+      "appointmentRescheduled": {
+        "title": "Cleaning rescheduled",
+        "body": "Your cleaning on {oldDate} at {oldTime} moved to {visitDate} at {visitTime}."
+      },
+      "appointmentCancelled": {
+        "title": "Cleaning cancelled",
+        "body": "Your cleaning on {visitDate} at {visitTime} was cancelled."
+      },
+      "supervisorReplied": {
+        "title": "New message",
+        "body": "{name} replied to your message."
+      },
+      "invoiceIssued": {
+        "title": "New invoice",
+        "body": "Invoice #{number} for {amountCents} is due {dueDate}."
+      },
+      "paymentConfirmed": {
+        "title": "Payment confirmed",
+        "body": "We received your payment of {amountCents} for invoice #{number}. Thank you!"
+      },
+      "paymentNotReceived": {
+        "title": "Payment not found",
+        "body": "We couldn't confirm your payment of {amountCents} for invoice #{number}. Please contact us."
+      },
+      "profileUpdated": {
+        "title": "Profile updated",
+        "body": "Your profile information was updated."
+      },
+      "addressChanged": {
+        "title": "Address change received",
+        "body": "We'll review whether your upcoming cleanings should use your new address."
+      },
+      "addressApplied": {
+        "title": "Address updated for your cleanings",
+        "body": "Your upcoming cleanings now use your new address ({count})."
+      },
+      "addressKept": {
+        "title": "Address change reviewed",
+        "body": "Your scheduled cleanings stay at the address they were booked for."
+      },
+      "accountVerified": {
+        "title": "Account confirmed",
+        "body": "Your account is confirmed. You can now see your cleanings, invoices and messages."
+      },
+      "scheduleRequestDone": {
+        "title": "Your schedule request was handled",
+        "body": "We've handled your request about the cleaning on {visitDate}. Check your schedule."
+      },
+      "scheduleRequestDeclined": {
+        "title": "Schedule request declined",
+        "body": "We couldn't change the cleaning on {visitDate}. {response}"
+      }
     }
   },
   "pset": {

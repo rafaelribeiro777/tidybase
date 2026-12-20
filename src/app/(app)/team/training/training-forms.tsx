@@ -199,9 +199,9 @@ export function AssignForm({ courseId, courses, people, fixedPersonId }: { cours
           <p className="mb-1 text-sm font-medium text-gray-700">{t("training.who")}</p>
           <Checkbox name="everyone" value="true" checked={everyone} onChange={(e) => setEveryone(e.target.checked)} label={t("training.everyone")} />
           {!everyone && (
-            <div className="mt-2 grid max-h-56 gap-1.5 overflow-y-auto rounded-lg border border-gray-200 p-2 sm:grid-cols-2">
+            <div className="mt-2 grid max-h-56 gap-2 overflow-y-auto rounded-lg border border-gray-200 p-2.5">
               {people.map((p) => (
-                <Checkbox key={p.id} name="cleanerIds" value={p.id} label={<span>{p.name} <span className="text-xs text-gray-500">· {t(`roles.${p.position}`)}</span></span>} />
+                <Checkbox key={p.id} name="cleanerIds" value={p.id} label={<span className="flex flex-wrap items-baseline gap-x-1.5">{p.name}<span className="text-xs text-gray-500">{t(`roles.${p.position}`)}</span></span>} />
               ))}
             </div>
           )}

@@ -7,7 +7,7 @@ import { centsToInput, parseMoneyToCents } from "@/lib/format";
 import { invoiceTotals } from "@/features/sales/pricing";
 import { saveInvoice } from "@/features/billing/invoice-actions";
 import { ActionForm, FieldError, Input, Label, Select, SubmitButton, Textarea } from "@/components/form";
-import { Card, buttonClass } from "@/components/ui";
+import { Card, buttonClass, cn } from "@/components/ui";
 
 export type InvoiceCustomer = {
   id: string;
@@ -106,7 +106,7 @@ export function InvoiceForm({ customers, initial, locked }: { customers: Invoice
               <span className="col-span-3">{t("pdf.unitPrice")}</span>
             </div>
             {rows.map((r, i) => (
-              <div key={i} className="grid grid-cols-12 gap-2">
+              <div key={i} className={cn("grid grid-cols-12 gap-2", i > 0 && "border-t border-gray-100 pt-3 sm:border-0 sm:pt-0")}>
                 <input
                   aria-label={t("pdf.description")}
                   placeholder={t("invoices.itemPlaceholder")}
@@ -114,9 +114,16 @@ export function InvoiceForm({ customers, initial, locked }: { customers: Invoice
                   onChange={(e) => setRow(i, { description: e.target.value })}
                   className="col-span-12 rounded-lg border border-gray-300 px-3 py-2 text-sm sm:col-span-6"
                 />
-                <input aria-label={t("pdf.qty")} inputMode="decimal" value={r.quantity} onChange={(e) => setRow(i, { quantity: e.target.value })} className="col-span-3 rounded-lg border border-gray-300 px-3 py-2 text-sm sm:col-span-2" />
-                <input aria-label={t("pdf.unitPrice")} inputMode="decimal" placeholder="0.00" value={r.price} onChange={(e) => setRow(i, { price: e.target.value })} className="col-span-7 rounded-lg border border-gray-300 px-3 py-2 text-sm sm:col-span-3" />
-                <button type="button" onClick={() => setRows((x) => (x.length > 1 ? x.filter((_, j) => j !== i) : [{ description: "", quantity: "1", price: "" }]))} className="col-span-2 text-gray-400 hover:text-red-600 sm:col-span-1" aria-label={t("common.delete")}>
+                {/* On phones the column headings are hidden, so each number field gets its own small label. */}
+                <label className="col-span-3 sm:col-span-2">
+                  <span className="mb-1 block text-xs text-gray-500 sm:hidden">{t("pdf.qty")}</span>
+                  <input aria-label={t("pdf.qty")} inputMode="decimal" value={r.quantity} onChange={(e) => setRow(i, { quantity: e.target.value })} className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+                </label>
+                <label className="col-span-7 sm:col-span-3">
+                  <span className="mb-1 block text-xs text-gray-500 sm:hidden">{t("pdf.unitPrice")}</span>
+                  <input aria-label={t("pdf.unitPrice")} inputMode="decimal" placeholder="0.00" value={r.price} onChange={(e) => setRow(i, { price: e.target.value })} className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+                </label>
+                <button type="button" onClick={() => setRows((x) => (x.length > 1 ? x.filter((_, j) => j !== i) : [{ description: "", quantity: "1", price: "" }]))} className="col-span-2 self-end py-2.5 text-gray-400 hover:text-red-600 sm:col-span-1 sm:self-auto sm:py-0" aria-label={t("common.delete")}>
                   <Trash2 className="mx-auto h-4 w-4" />
                 </button>
               </div>

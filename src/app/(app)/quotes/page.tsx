@@ -64,12 +64,12 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
     const statuses = ["DRAFT", "SENT", "APPROVED", "REJECTED", "CONVERTED", "EXPIRED"];
     return (
       <>
-        <div className="mb-4 flex flex-wrap gap-2">
+        <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
           {["", ...statuses].map((s) => (
             <Link
               key={s || "all"}
               href={s ? `/quotes?status=${s}` : "/quotes"}
-              className={cn("rounded-full border px-3 py-1 text-sm", filter === s ? "border-gray-900 bg-gray-900 text-white" : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50")}
+              className={cn("shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-sm font-medium transition", filter === s ? "border-ink bg-ink text-white shadow-soft" : "border-gray-300 bg-white text-gray-700 hover:border-gray-400 hover:bg-gray-50")}
             >
               {s ? t(`status.quote.${s}`) : t("common.all")}
             </Link>
@@ -99,16 +99,16 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
                       </Link>
                     </td>
                     <td className={td}>
-                      <Link href={`/quotes/${q.id}`} className="hover:underline">
+                      <Link href={`/quotes/${q.id}`} className="font-medium text-gray-900 hover:text-brand-700 hover:underline">
                         {q.customer.name}
                       </Link>
                     </td>
                     <td className={`${td} hidden text-gray-600 md:table-cell`}>
                       {q.serviceType?.name ?? "—"} · {describeRecurrence(t, q)}
                     </td>
-                    <td className={`${td} hidden text-gray-600 sm:table-cell`}>{fmt.date(q.expiresAt)}</td>
+                    <td className={`${td} hidden whitespace-nowrap text-gray-600 sm:table-cell`}>{fmt.date(q.expiresAt)}</td>
                     <td className={`${td} text-right tabular-nums`}>{fmt.money(q.totalCents)}</td>
-                    <td className={td}>
+                    <td className={`${td} whitespace-nowrap`}>
                       <Badge tone={QUOTE_TONES[q.st]}>{t(`status.quote.${q.st}`)}</Badge>
                     </td>
                   </tr>
@@ -146,12 +146,12 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
             )}
           </div>
         </Card>
-        <div className="mb-4 flex flex-wrap gap-2">
+        <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
           {["PENDING", "APPROVED", "DECLINED", "ALL"].map((s) => (
             <Link
               key={s}
               href={`/quotes?tab=requests&status=${s}`}
-              className={cn("rounded-full border px-3 py-1 text-sm", filter === s ? "border-gray-900 bg-gray-900 text-white" : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50")}
+              className={cn("shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-sm font-medium transition", filter === s ? "border-ink bg-ink text-white shadow-soft" : "border-gray-300 bg-white text-gray-700 hover:border-gray-400 hover:bg-gray-50")}
             >
               {s === "ALL" ? t("common.all") : t(`status.booking.${s}`)}
             </Link>

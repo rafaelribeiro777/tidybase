@@ -102,7 +102,8 @@ function Tile({
     <label
       className={cn(
         "relative flex min-h-[3.25rem] cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-3 text-sm font-medium transition",
-        checked ? "border-brand-600 bg-brand-50 text-brand-800 ring-1 ring-brand-600" : "border-gray-200 bg-white text-gray-800 hover:border-gray-300",
+        checked ? "border-brand-600 bg-brand-50 text-brand-800 ring-1 ring-brand-600" : "border-gray-200 bg-white text-gray-800 hover:border-brand-300 hover:bg-gray-50",
+        "has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600",
       )}
     >
       <input type={type} name={name} value={value} checked={checked} onChange={(e) => onChange(e.target.checked)} className="sr-only" />
@@ -154,7 +155,13 @@ export function QuoteWizard({ geocoding, locale, contact, properties }: { geocod
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
+  // Bring the new step into view when it changes (not on first load, so the page title stays visible).
+  const firstRender = useRef(true);
   useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
     topRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
   }, [step]);
 
@@ -286,19 +293,19 @@ export function QuoteWizard({ geocoding, locale, contact, properties }: { geocod
       : [snap.a_street, snap.a_unit, snap.a_city, snap.a_state, snap.a_zip].filter(Boolean).join(", ");
 
   const Section = ({ i, title, rows }: { i: number; title: string; rows: [string, string | undefined | null][] }) => (
-    <div className="rounded-xl border border-gray-200 p-4">
-      <div className="mb-2 flex items-center justify-between gap-2">
+    <div className="rounded-xl border border-gray-200 bg-gray-50/50 p-4">
+      <div className="mb-3 flex items-center justify-between gap-2">
         <p className="text-sm font-semibold text-gray-900">{title}</p>
         <button type="button" onClick={() => setStep(i)} className="text-sm font-medium text-brand-700 hover:underline">
           {t("common.edit")}
         </button>
       </div>
-      <dl className="space-y-1.5 text-sm">
+      <dl className="space-y-2.5 text-sm sm:space-y-1.5">
         {rows
           .filter(([, v]) => v && String(v).trim())
           .map(([k, v]) => (
-            <div key={k} className="grid grid-cols-[minmax(0,10rem)_1fr] gap-2">
-              <dt className="text-gray-500">{k}</dt>
+            <div key={k} className="grid gap-0.5 sm:grid-cols-[minmax(0,11rem)_1fr] sm:gap-3">
+              <dt className="text-xs text-gray-500 sm:text-sm">{k}</dt>
               <dd className="whitespace-pre-line text-gray-900 [overflow-wrap:anywhere]">{v}</dd>
             </div>
           ))}
@@ -311,13 +318,13 @@ export function QuoteWizard({ geocoding, locale, contact, properties }: { geocod
       <div ref={topRef} className="scroll-mt-28" />
       {/* Progress */}
       <div className="mb-4">
-        <div className="mb-2 flex items-center justify-between text-sm">
-          <span className="font-medium text-gray-900">{t(`portal.quote.steps.${STEPS[step]}`)}</span>
-          <span className="text-gray-500">{t("portal.quote.stepOf", { n: step + 1, total: STEPS.length })}</span>
+        <div className="mb-2.5 flex items-end justify-between gap-3">
+          <h2 className="text-lg font-semibold leading-tight text-gray-900">{t(`portal.quote.steps.${STEPS[step]}`)}</h2>
+          <span className="shrink-0 text-xs font-medium tabular-nums text-gray-500">{t("portal.quote.stepOf", { n: step + 1, total: STEPS.length })}</span>
         </div>
-        <div className="flex gap-1">
+        <div className="flex gap-1" aria-hidden>
           {STEPS.map((s, i) => (
-            <span key={s} className={cn("h-1.5 flex-1 rounded-full", i <= step ? "bg-brand-500" : "bg-gray-200")} />
+            <span key={s} className={cn("h-1.5 flex-1 rounded-full transition-colors duration-300", i < step ? "bg-brand-500" : i === step ? "bg-brand-400" : "bg-gray-200")} />
           ))}
         </div>
       </div>
@@ -330,7 +337,7 @@ export function QuoteWizard({ geocoding, locale, contact, properties }: { geocod
           if (step < STEPS.length - 1) next();
           else submit();
         }}
-        className="rounded-2xl border border-gray-200 bg-white p-5 shadow-soft sm:p-6"
+        className="rounded-2xl border border-gray-200/80 bg-white p-5 shadow-lift sm:p-7"
       >
         {/* STEP 1 — personal information */}
         <div className={cn("space-y-5", hidden(0))}>
@@ -359,7 +366,7 @@ export function QuoteWizard({ geocoding, locale, contact, properties }: { geocod
               ))}
               <Tile type="radio" name="propertyChoice" value="new" checked={propertyMode === "new"} onChange={() => setPropertyMode("new")} label={t("portal.quote.newAddress")} icon={Plus} />
             </div>
-            <input type="hidden" name="propertyMode" value={propertyMode} />
+            <input type="hidden" hidden name="propertyMode" value={propertyMode} />
             <FieldError name="propertyId" />
             {propertyMode === "new" && (
               <div className="mt-4 rounded-xl bg-gray-50 p-4">
@@ -568,8 +575,8 @@ export function QuoteWizard({ geocoding, locale, contact, properties }: { geocod
                 [t("portal.quote.schedulingNotes"), snap.schedulingNotes],
               ]}
             />
-            <div className="rounded-xl border border-gray-200 p-4">
-              <div className="mb-2 flex items-center justify-between gap-2">
+            <div className="rounded-xl border border-gray-200 bg-gray-50/50 p-4">
+              <div className="mb-3 flex items-center justify-between gap-2">
                 <p className="text-sm font-semibold text-gray-900">{t("portal.quote.steps.photos")}</p>
                 <button type="button" onClick={() => setStep(4)} className="text-sm font-medium text-brand-700 hover:underline">
                   {t("common.edit")}
