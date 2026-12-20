@@ -40,7 +40,7 @@ export function JobStopwatch({ job, admin }: { job: JobDetail; admin?: boolean }
           </span>
         )}
         {active && (
-          <div className="flex w-full gap-2 sm:w-auto">
+          <div className="flex w-full flex-wrap gap-2 sm:w-auto">
             {job.runningSince ? (
               <ActionButton action={stopTimer} fields={fields} size="lg" className="flex-1 sm:flex-none" icon={<Pause className="h-4 w-4" />}>
                 {t("jobs.pause")}

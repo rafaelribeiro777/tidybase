@@ -40,7 +40,7 @@ export function MemberForm({ initial, onDone }: { initial?: MemberInitial; onDon
         />
         <Input name="phone" type="tel" label={t("customers.phone")} defaultValue={initial?.phone ?? ""} />
         <Input name="email" type="email" label={t("customers.email")} defaultValue={initial?.email ?? ""} />
-        <Input name="color" type="color" label={t("settings.color")} defaultValue={initial?.color ?? "#14a37f"} wrapperClass="max-w-[7rem]" className="h-10 cursor-pointer p-1" />
+        <Input name="color" type="color" label={t("settings.color")} defaultValue={initial?.color ?? "#A87E26"} wrapperClass="max-w-[7rem]" className="h-10 cursor-pointer p-1" />
       </div>
       <div className="rounded-lg border border-gray-200 p-4">
         <p className="mb-3 text-sm font-semibold text-gray-900">{t("team.compensation")}</p>

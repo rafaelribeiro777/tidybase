@@ -37,9 +37,10 @@ export function MessageThread({
   const { t, fmt } = useI18n();
   const router = useRouter();
   const end = useRef<HTMLDivElement>(null);
-  // Block body on purpose: newer browsers return a Promise from scrollIntoView, and an effect must not return one.
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
+    // Scroll only the thread's own box: scrollIntoView would also scroll the whole page on phones.
+    const box = end.current?.parentElement;
+    if (box) box.scrollTop = box.scrollHeight;
   }, [messages.length]);
   // Light polling so new messages appear without a manual refresh.
   useEffect(() => {

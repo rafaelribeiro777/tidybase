@@ -85,7 +85,7 @@ function ServiceTypeRow({ s, onDone }: { s?: ServiceType; onDone?: () => void })
   return (
     <ActionForm action={saveServiceType} onSuccess={onDone} className="rounded-lg border border-gray-200 p-4">
       {s && <input type="hidden" name="id" value={s.id} />}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-4">
         <Input name="name" label={t("settings.serviceName")} defaultValue={s?.name} required wrapperClass="col-span-2" />
         <Input name="basePrice" label={t("settings.basePrice")} inputMode="decimal" defaultValue={centsToInput(s?.basePriceCents)} />
         <Input name="defaultDurationMin" type="number" min={15} step={15} label={t("settings.durationMin")} defaultValue={s?.defaultDurationMin ?? 120} />

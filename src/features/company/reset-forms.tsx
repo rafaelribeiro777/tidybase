@@ -12,7 +12,7 @@ export function ForgotForm({ slug }: { slug?: string }) {
   if (sent) return <Notice tone="success">{t("auth.resetSent")}</Notice>;
   return (
     <ActionForm action={requestPasswordReset} silent onSuccess={() => setSent(true)} className="space-y-4">
-      {slug && <input type="hidden" name="slug" value={slug} />}
+      {slug && <input type="hidden" hidden name="slug" value={slug} />}
       <Input name="email" type="email" label={t("auth.email")} autoComplete="email" required />
       <SubmitButton className="w-full">{t("auth.resetSend")}</SubmitButton>
     </ActionForm>
@@ -23,8 +23,8 @@ export function ResetForm({ token, slug }: { token: string; slug?: string }) {
   const t = useT();
   return (
     <ActionForm action={resetPassword} className="space-y-4">
-      <input type="hidden" name="token" value={token} />
-      {slug && <input type="hidden" name="slug" value={slug} />}
+      <input type="hidden" hidden name="token" value={token} />
+      {slug && <input type="hidden" hidden name="slug" value={slug} />}
       <Input name="password" type="password" label={t("settings.newPassword")} hint={t("auth.passwordHint")} autoComplete="new-password" required />
       <Input name="confirm" type="password" label={t("settings.confirmPassword")} autoComplete="new-password" required />
       <SubmitButton className="w-full">{t("settings.updatePassword")}</SubmitButton>
