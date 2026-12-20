@@ -13,15 +13,31 @@ import { assertJobAccess } from "./job-access";
 
 const DENIED: ActionResult = { ok: false, message: "auth.forbidden" };
 
-async function guard(permission: Permission, appointmentId: string): Promise<Member | null> {
+/** Permission + assignment check. Returns the member, or the refusal to send back. */
+async function guardJob(
+  permission: Permission,
+  appointmentId: string,
+  opts: { activeOnly?: boolean } = {},
+): Promise<{ m: Member } | { denied: ActionResult }> {
   const m = await requireMember();
-  if (scopeOf(m.role, permission) === false) return null;
+  if (scopeOf(m.role, permission) === false) return { denied: DENIED };
+  let job: { status: string };
   try {
-    await assertJobAccess(m, appointmentId);
+    job = await assertJobAccess(m, appointmentId);
   } catch {
-    return null;
+    return { denied: DENIED };
   }
-  return m;
+  // activeOnly: Supervisors and Employees may only change a job that is still SCHEDULED or IN_PROGRESS,
+  // so a finished job's record (checklist, photos, stopwatch) stays as it was. Admins can still correct it.
+  if (opts.activeOnly && !m.isAdmin && job.status !== "SCHEDULED" && job.status !== "IN_PROGRESS") {
+    return { denied: { ok: false, message: "jobs.notActive" } };
+  }
+  return { m };
+}
+
+async function guard(permission: Permission, appointmentId: string): Promise<Member | null> {
+  const r = await guardJob(permission, appointmentId);
+  return "m" in r ? r.m : null;
 }
 
 function refresh(id: string) {
@@ -45,8 +61,8 @@ export async function startTimer(_: ActionResult | null, fd: FormData): Promise<
 
 export async function stopTimer(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const id = String(fd.get("appointmentId") || "");
-  const m = await guard("jobStopwatch", id);
-  if (!m) return DENIED;
+  const g = await guardJob("jobStopwatch", id, { activeOnly: true });
+  if ("denied" in g) return g.denied;
   await db.timeEntry.updateMany({ where: { appointmentId: id, endedAt: null }, data: { endedAt: new Date() } });
   refresh(id);
   return { ok: true, message: "jobs.timerStopped" };
@@ -86,8 +102,9 @@ export async function toggleChecklistItem(_: ActionResult | null, fd: FormData):
   const itemId = String(fd.get("id") || "");
   const item = await db.checklistItem.findUnique({ where: { id: itemId } });
   if (!item) return { ok: false, message: "common.notFound" };
-  const m = await guard("checklistsPhotos", item.appointmentId);
-  if (!m) return DENIED;
+  const g = await guardJob("checklistsPhotos", item.appointmentId, { activeOnly: true });
+  if ("denied" in g) return g.denied;
+  const { m } = g;
   const done = !item.done;
   await db.checklistItem.update({
     where: { id: itemId },
@@ -129,15 +146,22 @@ export async function deleteChecklistItem(_: ActionResult | null, fd: FormData):
 export async function uploadPhotos(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const id = String(fd.get("appointmentId") || "");
   const kind = ["BEFORE", "AFTER", "ISSUE"].includes(String(fd.get("kind"))) ? String(fd.get("kind")) : "AFTER";
-  const m = await guard("checklistsPhotos", id);
-  if (!m) return DENIED;
+  const g = await guardJob("checklistsPhotos", id, { activeOnly: true });
+  if ("denied" in g) return g.denied;
+  const { m } = g;
   const files = fd.getAll("photos").filter((f): f is File => f instanceof File && f.size > 0).slice(0, 10);
   if (!files.length) return { ok: false, errors: { photos: "validation.required" } };
   let saved = 0;
   for (const file of files) {
     const r = await savePhoto(m.companyId, file);
     if ("error" in r) return { ok: false, message: r.error, errors: { photos: r.error } };
-    await db.jobPhoto.create({ data: { companyId: m.companyId, appointmentId: id, key: r.key, kind, uploadedById: m.user.id, uploadedByName: m.user.name.split(" ")[0] } });
+    try {
+      await db.jobPhoto.create({ data: { companyId: m.companyId, appointmentId: id, key: r.key, kind, uploadedById: m.user.id, uploadedByName: m.user.name.split(" ")[0] } });
+    } catch (e) {
+      // Don't leave a file on disk that no row points to.
+      await deleteFile(r.key);
+      throw e;
+    }
     saved++;
   }
   refresh(id);
@@ -148,8 +172,10 @@ export async function uploadPhotos(_: ActionResult | null, fd: FormData): Promis
 export async function deletePhoto(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const photo = await db.jobPhoto.findUnique({ where: { id: String(fd.get("id") || "") } });
   if (!photo) return { ok: false, message: "common.notFound" };
-  const m = await guard("checklistsPhotos", photo.appointmentId);
-  if (!m || (!m.isAdmin && photo.uploadedById !== m.user.id)) return DENIED;
+  const g = await guardJob("checklistsPhotos", photo.appointmentId, { activeOnly: true });
+  if ("denied" in g) return g.denied;
+  const { m } = g;
+  if (!m.isAdmin && photo.uploadedById !== m.user.id) return DENIED;
   await db.jobPhoto.delete({ where: { id: photo.id } });
   await deleteFile(photo.key);
   refresh(photo.appointmentId);

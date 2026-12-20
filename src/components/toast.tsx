@@ -65,8 +65,12 @@ export function FlashToast() {
     }
     if (handled.current === key) return;
     handled.current = key;
-    const tone = (params.get("tone") as Toast["tone"]) || "success";
-    toast(t(key), tone);
+    // Only real message keys become toasts: unknown text (t() falls back to the key) is dropped, so a link
+    // can't show arbitrary words as an official message. The URL is cleaned either way.
+    const text = t(key);
+    const toneParam = params.get("tone");
+    const tone: Toast["tone"] = toneParam === "error" || toneParam === "info" ? toneParam : "success";
+    if (text !== key) toast(text, tone);
     const next = new URLSearchParams(params.toString());
     next.delete("toast");
     next.delete("tone");

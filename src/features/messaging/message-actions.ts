@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireMember } from "@/lib/context";
 import { isAdminRole } from "@/lib/permissions";
+import { rateLimited } from "@/lib/rate-limit";
 import type { ActionResult } from "@/lib/validation";
 import { assertJobAccess } from "@/features/jobs/job-access";
 import { messageLang } from "./language";
@@ -17,6 +18,8 @@ export async function sendMessage(_: ActionResult | null, fd: FormData): Promise
   const body = String(fd.get("body") || "").trim();
   if (!body) return { ok: false, errors: { body: "validation.required" } };
   if (body.length > 4000) return { ok: false, errors: { body: "validation.tooLong" } };
+  // Shared with replyToCustomer: every staff message costs a translation.
+  if (rateLimited(`smsg:${m.user.id}`, 60, 3600_000)) return { ok: false, message: "bookings.tooMany" };
 
   let threadUserId: string;
   if (m.isAdmin) {

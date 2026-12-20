@@ -13,6 +13,8 @@ import { isLocale } from "@/lib/i18n/config";
 import { parseJson, CLEANING_AREAS } from "@/features/portal/portal-constants";
 import { quoteFrequency, type EstimateItem } from "@/features/sales/quote-pricing";
 import type { ActionResult } from "@/lib/validation";
+import { aiBudgetExceeded } from "@/lib/ai-budget";
+import { rateLimited } from "@/lib/rate-limit";
 import { audit, notifyCustomer } from "@/features/messaging/notify";
 import { buildEstimate, sendPreliminary } from "./quote-estimates";
 import { quoteAiAvailable, translateTexts } from "./quote-ai";
@@ -99,6 +101,8 @@ export async function generateEstimate(_: ActionResult | null, fd: FormData): Pr
   const r = await ownRequest(ctx, String(fd.get("id") || ""));
   if (!r) return { ok: false, message: "common.notFound" };
   const useAi = fd.get("ai") === "true" && ctx.company.aiQuoting && quoteAiAvailable();
+  // Per-user limit on Claude calls (the company's daily budget is checked in buildEstimate).
+  if (useAi && rateLimited(`ai-action:${ctx.user.id}`, 30, 3600_000)) return { ok: false, message: "bookings.tooMany" };
   const built = await buildEstimate(r.id, { useAi });
   if (!built) return { ok: false, message: "common.notFound" };
   if (r.status === "NEW") await db.quoteRequest.update({ where: { id: r.id }, data: { status: "UNDER_REVIEW", reviewedAt: new Date() } });
@@ -186,6 +190,7 @@ export async function translateRequest(_: ActionResult | null, fd: FormData): Pr
   const r = await ownRequest(ctx, String(fd.get("id") || ""));
   if (!r) return { ok: false, message: "common.notFound" };
   if (!quoteAiAvailable()) return { ok: false, message: "requests.translateUnavailable" };
+  if (rateLimited(`ai-action:${ctx.user.id}`, 30, 3600_000) || aiBudgetExceeded(ctx.companyId)) return { ok: false, message: "bookings.tooMany" };
   const texts: Record<string, string> = {};
   for (const k of ["propertyNotes", "otherAreas", "cleaningTypeOther", "frequencyCustom", "schedulingNotes", "conditionNotes", "specialRequirements", "pets", "attention", "products", "otherNotes"] as const) {
     const v = r[k];

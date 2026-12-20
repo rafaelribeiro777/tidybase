@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { hashPassword } from "@/lib/auth";
+import { clearAttempts, hashPassword } from "@/lib/auth";
 import { appUrl } from "@/lib/env";
 import { sendEmail } from "@/lib/email";
 import { createTranslator } from "@/lib/i18n/translate";
@@ -60,7 +60,8 @@ const resetSchema = z
   .refine((d) => d.password === d.confirm, { path: ["confirm"], message: "validation.passwordMatch" });
 
 export async function resetPassword(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
-  if (rateLimited(`reset-use:${clientIp(await headers())}`, 20, 3600_000)) return { ok: false, message: "auth.tooManyAttempts" };
+  const ip = clientIp(await headers());
+  if (rateLimited(`reset-use:${ip}`, 20, 3600_000)) return { ok: false, message: "auth.tooManyAttempts" };
   const p = parseForm(resetSchema, Object.fromEntries(fd));
   if (!p.success) return fail(p.errors);
   const slug = String(fd.get("slug") || "");
@@ -76,6 +77,12 @@ export async function resetPassword(_: ActionResult | null, fd: FormData): Promi
     const res = await db.customerAccount.updateMany({ where: { id: a.id, passwordHash: a.passwordHash }, data: { passwordHash } });
     if (!res.count) return invalid;
     await db.customerSession.deleteMany({ where: { accountId: a.id } });
+    // The real owner always gets back in: a reset lifts the sign-in lock (same keys as loginCustomer).
+    for (const login of [a.email, a.phone]) {
+      if (!login) continue;
+      clearAttempts(`c:${a.companyId}:${login}`);
+      clearAttempts(`c:${a.companyId}:${login}|${ip}`);
+    }
     redirect(withToast(`/book/${encodeURIComponent(slug)}/login`, "settings.passwordChanged"));
   }
   const u = await db.user.findFirst({ where: { id: token.id, active: true } });
@@ -83,5 +90,8 @@ export async function resetPassword(_: ActionResult | null, fd: FormData): Promi
   const res = await db.user.updateMany({ where: { id: u.id, passwordHash: u.passwordHash }, data: { passwordHash, mustChangePassword: false } });
   if (!res.count) return invalid;
   await db.session.deleteMany({ where: { userId: u.id } });
+  // The real owner always gets back in: a reset lifts the sign-in lock (same keys as login).
+  clearAttempts(u.email);
+  clearAttempts(`${u.email}|${ip}`);
   redirect(withToast("/login", "settings.passwordChanged"));
 }

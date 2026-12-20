@@ -54,7 +54,7 @@ The palette lives in `tailwind.config.ts` and comes from the logo: black, gold `
 
 ## Flash toasts (`?toast=`)
 
-- Any URL with `?toast=<i18nKey>&tone=success|error|info` shows a toast on load (tone defaults to `success`), then the two params are removed. Used by `withToast` redirects and by `requireWorker` (`/login?toast=auth.noWorkerProfile&tone=error`).
+- Any URL with `?toast=<i18nKey>&tone=success|error|info` shows a toast on load, then the two params are removed. Only a key that exists in the dictionaries is shown: if `t(key)` returns the key itself (unknown text), no toast appears, so a link can't display arbitrary words as an official message. A `tone` other than `error` or `info` becomes `success`. Used by `withToast` redirects and by `requireWorker` (`/login?toast=auth.noWorkerProfile&tone=error`).
 - `FlashToast` works only under `Providers`; every layout that renders pages mounts `Providers` itself: `src/app/(app)/layout.tsx`, `src/app/(auth)/layout.tsx`, `src/app/book/[slug]/layout.tsx`, `src/app/portal/layout.tsx`, `src/app/work/layout.tsx`, plus the pages `src/app/onboarding/page.tsx` and `src/app/password/page.tsx`. The root layout does not.
 
 ## Translations

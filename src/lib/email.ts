@@ -35,7 +35,8 @@ export async function sendEmail(opts: {
         auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
       });
       await transport.sendMail({
-        from: opts.fromName ? `"${opts.fromName.replace(/"/g, "")}" <${process.env.SMTP_FROM}>` : process.env.SMTP_FROM,
+        // An address object, so nodemailer quotes the display name (a company name can hold any character).
+        from: opts.fromName ? { name: opts.fromName, address: process.env.SMTP_FROM! } : process.env.SMTP_FROM,
         to: opts.to,
         replyTo: opts.replyTo || undefined,
         subject: opts.subject,

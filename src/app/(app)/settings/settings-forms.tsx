@@ -259,6 +259,8 @@ export function AccountForms({ name, email }: { name: string; email: string }) {
         <ActionForm action={saveAccount} className="grid gap-4 sm:grid-cols-2">
           <Input name="name" label={t("auth.yourName")} defaultValue={name} required />
           <Input name="email" type="email" label={t("settings.loginEmail")} defaultValue={email} required />
+          {/* Checked only when the email changes: a borrowed session can't redirect password resets. */}
+          <Input name="current" type="password" label={t("settings.currentPassword")} autoComplete="current-password" />
           <div className="flex justify-end sm:col-span-2">
             <SubmitButton size="sm" icon={saveIcon}>
               {t("common.save")}

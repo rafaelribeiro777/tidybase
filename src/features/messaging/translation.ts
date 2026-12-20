@@ -16,6 +16,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod/v4";
 import { db } from "@/lib/db";
+import { aiBudgetExceeded } from "@/lib/ai-budget";
 import { LOCALE_NAMES, isLocale, type Locale } from "@/lib/i18n/config";
 import { detectLanguage, needsTranslation, parseTranslations, type MessageTranslation } from "./language";
 
@@ -38,6 +39,18 @@ const state = ((globalThis as { __tbTranslation?: { inFlight: Set<string>; faile
 const RETRY_AFTER_MS = 10 * 60_000;
 const key = (kind: MessageKind, id: string, locale: string) => `${kind}:${id}:${locale}`;
 const failedRecently = (k: string) => Date.now() - (state.failed.get(k) ?? 0) < RETRY_AFTER_MS;
+const MAX_FAILED = 5_000;
+
+/** Pauses a message+language for RETRY_AFTER_MS. Memory stays bounded: expired entries are pruned, then the oldest. */
+function markFailed(k: string) {
+  if (state.failed.size >= MAX_FAILED) {
+    const now = Date.now();
+    for (const [f, at] of state.failed) if (now - at >= RETRY_AFTER_MS) state.failed.delete(f);
+    while (state.failed.size >= MAX_FAILED) state.failed.delete(state.failed.keys().next().value!);
+  }
+  state.failed.delete(k); // re-insert at the end, so the oldest entry stays first
+  state.failed.set(k, Date.now());
+}
 
 // ---------------------------------------------------------------- reading
 
@@ -133,6 +146,12 @@ async function run(kind: MessageKind, ids: string[], locale: string) {
     const rows = (await loadRows(kind, fresh)).filter((r) => parseTranslations(r.translations)[locale] === undefined && needsTranslation(r.body, r.lang, locale));
     for (let i = 0; i < rows.length; i += 20) {
       const chunk = rows.slice(i, i + 20);
+      // Company's daily AI budget used up: skip (the original text is shown; retried after RETRY_AFTER_MS).
+      if (aiBudgetExceeded(chunk[0].companyId)) {
+        console.warn(`[translation] ${kind} → ${locale} skipped: daily AI budget reached`);
+        for (const r of chunk) markFailed(key(kind, r.id, locale));
+        continue;
+      }
       // Any failure (API error, unparsable answer, network) pauses this chunk for RETRY_AFTER_MS,
       // so a broken message is not sent to Claude again on every page view.
       const res = await translateBatch(chunk.map((r) => ({ id: r.id, text: r.body })), locale).catch(
@@ -140,13 +159,13 @@ async function run(kind: MessageKind, ids: string[], locale: string) {
       );
       if (!res.ok) {
         console.warn(`[translation] ${kind} → ${locale} failed: ${res.reason}`);
-        for (const r of chunk) state.failed.set(key(kind, r.id, locale), Date.now());
+        for (const r of chunk) markFailed(key(kind, r.id, locale));
         continue;
       }
       for (const r of chunk) {
         const item = res.items.get(r.id);
         if (!item) {
-          state.failed.set(key(kind, r.id, locale), Date.now());
+          markFailed(key(kind, r.id, locale));
           continue;
         }
         const same = !item.text.trim() || item.text.trim() === r.body.trim() || item.source === locale;
@@ -158,9 +177,9 @@ async function run(kind: MessageKind, ids: string[], locale: string) {
   }
 }
 
-const SELECT = { id: true, body: true, lang: true, translations: true } as const;
+const SELECT = { id: true, companyId: true, body: true, lang: true, translations: true } as const;
 
-async function loadRows(kind: MessageKind, ids: string[]): Promise<Stored[]> {
+async function loadRows(kind: MessageKind, ids: string[]): Promise<(Stored & { companyId: string })[]> {
   const where = { id: { in: ids } };
   if (kind === "staff") return db.message.findMany({ where, select: SELECT });
   if (kind === "customer") return db.customerMessage.findMany({ where, select: SELECT });

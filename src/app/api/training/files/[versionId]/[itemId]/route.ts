@@ -1,12 +1,12 @@
 import { db } from "@/lib/db";
-import { getMember } from "@/lib/context";
+import { getActiveMember } from "@/lib/context";
 import { readDocument } from "@/lib/storage";
 import { parseItems } from "@/features/training/training";
 
 // Training material files: Owners/Managers of the company, or team members assigned that course version.
 export async function GET(_: Request, { params }: { params: Promise<{ versionId: string; itemId: string }> }) {
   const { versionId, itemId } = await params;
-  const m = await getMember();
+  const m = await getActiveMember();
   if (!m) return new Response("Unauthorized", { status: 401 });
   const version = await db.trainingCourseVersion.findUnique({ where: { id: versionId }, include: { course: { select: { companyId: true } } } });
   if (!version || version.course.companyId !== m.companyId) return new Response("Not found", { status: 404 });

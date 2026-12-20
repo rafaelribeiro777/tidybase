@@ -119,14 +119,26 @@ async function linkSource(ctx: Ctx, fd: FormData, appointmentId: string) {
   const quoteId = String(fd.get("quoteId") || "");
   const bookingId = String(fd.get("bookingId") || "");
   if (quoteId) {
-    await db.quote.updateMany({
-      where: { id: quoteId, companyId: ctx.companyId, appointmentId: null },
-      data: { status: "CONVERTED", appointmentId },
-    });
+    // Only a quote for this visit's customer that is still open, and (for a portal quote) one a manager
+    // approved, can be marked as scheduled. Anything else is silently left alone.
+    const appt = await db.appointment.findFirst({ where: { id: appointmentId, companyId: ctx.companyId }, select: { customerId: true } });
+    if (appt) {
+      await db.quote.updateMany({
+        where: {
+          id: quoteId,
+          companyId: ctx.companyId,
+          customerId: appt.customerId,
+          appointmentId: null,
+          status: { notIn: ["REJECTED", "CONVERTED"] },
+          OR: [{ quoteRequestId: null }, { approvedAt: { not: null } }],
+        },
+        data: { status: "CONVERTED", appointmentId },
+      });
+    }
   }
   if (bookingId) {
     await db.bookingRequest.updateMany({
-      where: { id: bookingId, companyId: ctx.companyId, appointmentId: null },
+      where: { id: bookingId, companyId: ctx.companyId, appointmentId: null, status: "PENDING" },
       data: { status: "APPROVED", appointmentId },
     });
   }

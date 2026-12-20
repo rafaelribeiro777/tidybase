@@ -13,7 +13,9 @@ export type ParsedItem = z.infer<typeof itemSchema>;
 export function parseItems(raw: FormDataEntryValue | null): { ok: true; items: ParsedItem[] } | { ok: false; error: string } {
   try {
     const arr = JSON.parse(String(raw || "[]"));
+    // At most 200 lines: a quote or invoice never needs more, and it bounds the rows one request creates.
     if (!Array.isArray(arr)) return { ok: false, error: "validation.items" };
+    if (arr.length > 200) return { ok: false, error: "validation.tooManyItems" };
     const items: ParsedItem[] = [];
     for (const it of arr) {
       const r = itemSchema.safeParse(it);

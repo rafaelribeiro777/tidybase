@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Bell } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireCustomer } from "@/features/portal/customer-auth";
+import { notificationScope } from "@/features/portal/portal-data";
 import { renderNotification } from "@/features/messaging/notify";
 import { EmptyState, cn } from "@/components/ui";
 
@@ -13,9 +14,9 @@ export async function generateMetadata() {
 export default async function MyNotificationsPage() {
   const c = await requireCustomer();
   const { t, fmt } = c;
-  const list = await db.notification.findMany({ where: { companyId: c.companyId, audience: "CUSTOMER", customerId: c.customerId }, orderBy: { createdAt: "desc" }, take: 60 });
+  const list = await db.notification.findMany({ where: notificationScope(c), orderBy: { createdAt: "desc" }, take: 60 });
   // Seen now (the list below still highlights what was new).
-  await db.notification.updateMany({ where: { companyId: c.companyId, audience: "CUSTOMER", customerId: c.customerId, readAt: null }, data: { readAt: new Date() } });
+  await db.notification.updateMany({ where: { ...notificationScope(c), readAt: null }, data: { readAt: new Date() } });
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold tracking-tight text-gray-900">{t("portal.nav.notifications")}</h1>

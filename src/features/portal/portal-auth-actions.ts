@@ -6,10 +6,10 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { clearAttempts, hashPassword, recordFailedAttempt, tooManyAttempts, verifyPassword } from "@/lib/auth";
+import { clearAttempts, hashPassword, recordFailedAttempt, tooManyAttempts, verifyPasswordOrDummy } from "@/lib/auth";
 import { createCustomerSession, customerOrThrow, destroyCustomerSession, PORTAL_SLUG_COOKIE } from "@/features/portal/customer-auth";
 import { isLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
-import { savePhoto } from "@/lib/storage";
+import { deleteFile, savePhoto } from "@/lib/storage";
 import { normalizePhone } from "@/features/portal/portal-constants";
 import { addressSchema, fail, formToObject, parseForm, zEmailOpt, zReq, type ActionResult } from "@/lib/validation";
 import { zLocale } from "@/lib/action-helpers";
@@ -69,6 +69,14 @@ export async function registerCustomer(_: ActionResult | null, fd: FormData): Pr
   if (await db.customerAccount.findUnique({ where: { companyId_phone: { companyId: company.id, phone } } })) return fail({ phone: "portal.auth.phoneTaken" });
   if (email && (await db.customerAccount.findFirst({ where: { companyId: company.id, email } }))) return fail({ email: "portal.auth.emailTaken" });
 
+  // Link to an existing CRM record instead of creating a duplicate. Because the sign-up can't prove
+  // it's really that person yet, such accounts start UNVERIFIED: they see only what they create
+  // through the portal until a manager confirms the link (Customers → the customer → Portal account).
+  const matchId = await findCrmMatch(company.id, phone, email);
+  const passwordHash = await hashPassword(d.password);
+  const addr = a.data;
+
+  // The photo is saved last, right before the writes, and removed again if they fail.
   let photoKey: string | null = null;
   const photo = fd.get("photo");
   if (photo instanceof File && photo.size > 0) {
@@ -76,40 +84,40 @@ export async function registerCustomer(_: ActionResult | null, fd: FormData): Pr
     if ("error" in saved) return fail({ photo: saved.error });
     photoKey = saved.key;
   }
-
-  // Link to an existing CRM record instead of creating a duplicate. Because the sign-up can't prove
-  // it's really that person yet, such accounts start UNVERIFIED: they see only what they create
-  // through the portal until a manager confirms the link (Customers → the customer → Portal account).
-  const matchId = await findCrmMatch(company.id, phone, email);
-  const passwordHash = await hashPassword(d.password);
-  const addr = a.data;
-  const account = await db.$transaction(async (tx) => {
-    const customerId =
-      matchId ??
-      (await tx.customer.create({ data: { companyId: company.id, name: d.name, phone: d.phone, email: email ?? null, locale: d.locale, status: "LEAD" } })).id;
-    const acc = await tx.customerAccount.create({
-      data: { companyId: company.id, customerId, name: d.name, phone, email: email ?? null, passwordHash, locale: d.locale, photoKey, verified: !matchId, lastLoginAt: new Date() },
+  let account;
+  try {
+    account = await db.$transaction(async (tx) => {
+      const customerId =
+        matchId ??
+        (await tx.customer.create({ data: { companyId: company.id, name: d.name, phone: d.phone, email: email ?? null, locale: d.locale, status: "LEAD" } })).id;
+      const acc = await tx.customerAccount.create({
+        data: { companyId: company.id, customerId, name: d.name, phone, email: email ?? null, passwordHash, locale: d.locale, photoKey, verified: !matchId, lastLoginAt: new Date() },
+      });
+      // The first address is primary within the account's own scope. For a matched (unverified)
+      // sign-up that never touches the CRM record's primary; confirmAccountLink keeps the oldest one.
+      await tx.property.create({
+        data: {
+          companyId: company.id,
+          customerId,
+          street: addr.street,
+          unit: addr.unit ?? null,
+          city: addr.city,
+          state: addr.state,
+          zip: addr.zip,
+          country: addr.country,
+          lat: addr.lat ?? null,
+          lng: addr.lng ?? null,
+          verified: addr.verified,
+          isPrimary: true,
+          createdByAccountId: acc.id,
+        },
+      });
+      return acc;
     });
-    const hasPrimary = matchId ? await tx.property.count({ where: { customerId, isPrimary: true, archived: false } }) : 0;
-    await tx.property.create({
-      data: {
-        companyId: company.id,
-        customerId,
-        street: addr.street,
-        unit: addr.unit ?? null,
-        city: addr.city,
-        state: addr.state,
-        zip: addr.zip,
-        country: addr.country,
-        lat: addr.lat ?? null,
-        lng: addr.lng ?? null,
-        verified: addr.verified,
-        isPrimary: hasPrimary === 0,
-        createdByAccountId: acc.id,
-      },
-    });
-    return acc;
-  });
+  } catch (e) {
+    if (photoKey) await deleteFile(photoKey); // nothing points at the upload
+    throw e;
+  }
   await audit(company.id, { type: "CUSTOMER", id: account.id, name: d.name }, matchId ? "account.linkPending" : "account.created", { type: "customer", id: account.customerId }, {}, await visitorIp());
   await notifyAdmins(company.id, matchId ? "accountLinkPending" : "newCustomer", { name: d.name }, `/customers/${account.customerId}`);
   await createCustomerSession(account.id, company.slug);
@@ -126,16 +134,23 @@ export async function loginCustomer(_: ActionResult | null, fd: FormData): Promi
   const p = parseForm(loginSchema, Object.fromEntries(fd));
   if (!p.success) return fail(p.errors);
   const login = p.data.login.trim().toLowerCase();
-  const key = `c:${company.id}:${login}`;
-  if (tooManyAttempts(key) || rateLimited(`login:${await visitorIp()}`, 60, 15 * 60_000)) return { ok: false, message: "auth.tooManyAttempts" };
+  const ip = await visitorIp();
+  // Lockout per login+IP (8) and per login alone (30): see tooManyAttempts in src/lib/auth.ts.
+  // Phone logins are keyed in their normalized form, so "555-0100" and "5550100" share one counter.
+  const key = `c:${company.id}:${login.includes("@") ? login : normalizePhone(login)}`;
+  const pairKey = `${key}|${ip}`;
+  if (tooManyAttempts(pairKey) || tooManyAttempts(key, 30) || rateLimited(`login:${ip}`, 60, 15 * 60_000)) return { ok: false, message: "auth.tooManyAttempts" };
   const account = login.includes("@")
     ? await db.customerAccount.findFirst({ where: { companyId: company.id, email: login } })
     : await db.customerAccount.findUnique({ where: { companyId_phone: { companyId: company.id, phone: normalizePhone(login) } } });
-  if (!account || !(await verifyPassword(p.data.password, account.passwordHash))) {
+  // Always one bcrypt compare, so the answer takes as long when no account has this login.
+  if (!(await verifyPasswordOrDummy(p.data.password, account?.passwordHash)) || !account) {
+    recordFailedAttempt(pairKey);
     recordFailedAttempt(key);
     return { ok: false, message: "portal.auth.invalid", errors: { password: "portal.auth.invalid" } };
   }
   if (!account.active) return { ok: false, message: "auth.accountDisabled" };
+  clearAttempts(pairKey);
   clearAttempts(key);
   await createCustomerSession(account.id, company.slug);
   await db.customerAccount.update({ where: { id: account.id }, data: { lastLoginAt: new Date() } });

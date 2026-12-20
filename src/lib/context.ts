@@ -32,11 +32,20 @@ export const getMember = cache(async () => {
 export type Member = NonNullable<Awaited<ReturnType<typeof getMember>>>;
 
 /**
- * Administrator context (OWNER or MANAGER — the same ADMIN group).
- * Returns null for Supervisors/Employees, so API routes using it reject them.
+ * A signed-in member who may use the app now: null while they must still choose a new password
+ * (like requireMember). For API routes; layouts and `/` keep getMember so they can send people to /password.
+ */
+export const getActiveMember = cache(async () => {
+  const m = await getMember();
+  return m && !m.user.mustChangePassword ? m : null;
+});
+
+/**
+ * Administrator context (OWNER or MANAGER — the same ADMIN group) for API routes.
+ * Returns null for Supervisors/Employees and for anyone who must still change their password.
  */
 export const getCtx = cache(async () => {
-  const m = await getMember();
+  const m = await getActiveMember();
   return m && m.isAdmin ? m : null;
 });
 

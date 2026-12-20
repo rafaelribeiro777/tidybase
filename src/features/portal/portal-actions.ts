@@ -11,7 +11,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/auth";
-import { customerOrThrow, type CustomerCtx } from "@/features/portal/customer-auth";
+import { createCustomerSession, customerOrThrow, type CustomerCtx } from "@/features/portal/customer-auth";
 import { formatAddress } from "@/features/customers/geocode";
 import { deleteFile, savePhoto } from "@/lib/storage";
 import { CLEANING_AREAS, CLEANING_TYPES, PROPERTY_TYPES, REQUEST_FREQUENCIES, normalizePhone } from "@/features/portal/portal-constants";
@@ -32,7 +32,7 @@ import {
   type ActionResult,
 } from "@/lib/validation";
 import { zLocale } from "@/lib/action-helpers";
-import { clientIp } from "@/lib/rate-limit";
+import { clientIp, rateLimited } from "@/lib/rate-limit";
 import { audit, notifyAdmins, notifyCustomer } from "@/features/messaging/notify";
 import { messageLang } from "@/features/messaging/language";
 import { translateForReaders } from "@/features/messaging/translation";
@@ -57,6 +57,11 @@ function revalidatePortal() {
 }
 
 const MAX_REQUEST_PHOTOS = 12;
+const HOUR = 3600_000;
+
+/** Per-account limits on actions that store files or cost money (checked before any file is saved). */
+const tooMany = (key: string, max: number, windowMs: number): ActionResult | null =>
+  rateLimited(key, max, windowMs) ? { ok: false, message: "bookings.tooMany" } : null;
 
 // ---------------------------------------------------------------------------------------------
 // Quote request (7-step form)
@@ -103,6 +108,16 @@ async function savePhotos(companyId: string, fd: FormData, max: number) {
   return { saved };
 }
 
+/** Waits for the DB writes; if they fail, deletes the files saved for them (nothing points to them). */
+async function deleteFilesOnError<T>(saved: { key: string }[], writes: Promise<T>): Promise<T> {
+  try {
+    return await writes;
+  } catch (e) {
+    for (const s of saved) await deleteFile(s.key);
+    throw e;
+  }
+}
+
 export async function submitQuoteRequest(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const c = await customerOrThrow();
   const p = parseForm(requestSchema, Object.fromEntries(fd));
@@ -135,10 +150,12 @@ export async function submitQuoteRequest(_: ActionResult | null, fd: FormData): 
     const note = String(fd.get(`areaNote_${a}`) || "").trim();
     if (note) areaNotes[a] = note.slice(0, 500);
   }
+  const limited = tooMany(`qreq:${c.account.id}`, 5, 24 * HOUR);
+  if (limited) return limited;
   const photos = await savePhotos(c.companyId, fd, MAX_REQUEST_PHOTOS);
   if ("error" in photos) return fail({ photos: photos.error! });
 
-  const request = await db.$transaction(async (tx) => {
+  const request = await deleteFilesOnError(photos.saved!, db.$transaction(async (tx) => {
     if (newAddress) {
       const hasPrimary = await tx.property.count({ where: { ...propertyScope(c), isPrimary: true } });
       const created = await tx.property.create({
@@ -222,7 +239,7 @@ export async function submitQuoteRequest(_: ActionResult | null, fd: FormData): 
         },
       },
     });
-  });
+  }));
 
   const meta = await requestMeta();
   await audit(c.companyId, actor(c), "quoteRequest.submitted", { type: "quoteRequest", id: request.id }, { number: request.number, photos: photos.saved!.length }, meta.ip);
@@ -246,14 +263,16 @@ export async function replyToRequest(_: ActionResult | null, fd: FormData): Prom
   const body = String(fd.get("body") || "").trim();
   // Validate the text BEFORE saving photos, so a refused reply never leaves files on disk.
   if (body.length > 4000) return fail({ body: "validation.tooLong" });
+  const limited = tooMany(`qreply:${c.account.id}`, 30, HOUR);
+  if (limited) return limited;
   const photos = await savePhotos(c.companyId, fd, 6);
   if ("error" in photos) return fail({ photos: photos.error! });
   if (!body && !photos.saved!.length) return fail({ body: "validation.required" }); // nothing was saved
-  const [msg] = await db.$transaction([
+  const [msg] = await deleteFilesOnError(photos.saved!, db.$transaction([
     db.quoteRequestMessage.create({ data: { companyId: c.companyId, requestId: id, author: "CUSTOMER", authorName: c.account.name, body: body || "📷", lang: messageLang(body) } }),
     ...photos.saved!.map((s) => db.quoteRequestPhoto.create({ data: { companyId: c.companyId, requestId: id, key: s.key } })),
     db.quoteRequest.update({ where: { id }, data: { status: r.status === "INFO_REQUIRED" ? "UNDER_REVIEW" : r.status } }),
-  ]);
+  ]));
   translateForReaders("request", (msg as { id: string }).id);
   await notifyAdmins(c.companyId, "requestReply", { name: c.account.name, number: r.number }, `/requests/${id}`);
   revalidatePortal();
@@ -276,10 +295,11 @@ export async function respondToQuote(_: ActionResult | null, fd: FormData): Prom
   await db.$transaction([
     db.quote.update({ where: { id: q.id }, data: { status: accepted ? "APPROVED" : "REJECTED", respondedAt: now, responseNote: note } }),
     db.quoteRequest.update({ where: { id: r.id }, data: { status: accepted ? "ACCEPTED" : "REJECTED" } }),
-    ...(accepted
+    // The accepted plan becomes the customer's service relationship. Scheduling the first visit is
+    // still up to the business, based on its real availability. An unverified account never changes
+    // the CRM customer: its accepted plan stays on the quote until a manager confirms the link.
+    ...(accepted && c.verified
       ? [
-          // The accepted plan becomes the customer's service relationship. Scheduling the first
-          // visit is still up to the business, based on its real availability.
           db.customer.update({
             where: { id: c.customerId },
             data: { status: "ACTIVE", serviceTypeId: q.serviceTypeId, standardPriceCents: q.totalCents, planQuoteId: q.id, planFrequency: q.frequency, planInterval: q.interval },
@@ -328,6 +348,9 @@ export async function requestScheduleChange(_: ActionResult | null, fd: FormData
 
 export async function updateMyProfile(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const c = await customerOrThrow();
+  // Also stops using the "phone/email taken" answers to probe for other accounts.
+  const limited = tooMany(`cprofile:${c.account.id}`, 10, HOUR);
+  if (limited) return limited;
   const p = parseForm(z.object({ name: zReq(120), phone: zPhoneReq, email: zEmailOpt, locale: zLocale }), Object.fromEntries(fd));
   if (!p.success) return fail(p.errors);
   const d = p.data;
@@ -347,6 +370,8 @@ export async function updateMyProfile(_: ActionResult | null, fd: FormData): Pro
 
 export async function updateMyPhoto(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const c = await customerOrThrow();
+  const limited = tooMany(`cphoto:${c.account.id}`, 10, HOUR);
+  if (limited) return limited;
   if (fd.get("remove") === "true") {
     await deleteFile(c.account.photoKey);
     await db.customerAccount.update({ where: { id: c.account.id }, data: { photoKey: null } });
@@ -385,6 +410,7 @@ export async function savePreferences(_: ActionResult | null, fd: FormData): Pro
 
 export async function changeMyPassword(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const c = await customerOrThrow();
+  if (rateLimited(`cpw:${c.account.id}`, 10, 15 * 60_000)) return { ok: false, message: "auth.tooManyAttempts" };
   const p = parseForm(
     z.object({ current: zReq(200), next: z.string().min(8, "validation.passwordLength").max(200), confirm: z.string() }).refine((d) => d.next === d.confirm, { path: ["confirm"], message: "validation.passwordMatch" }),
     Object.fromEntries(fd),
@@ -392,6 +418,9 @@ export async function changeMyPassword(_: ActionResult | null, fd: FormData): Pr
   if (!p.success) return fail(p.errors);
   if (!(await verifyPassword(p.data.current, c.account.passwordHash))) return fail({ current: "auth.wrongPassword" });
   await db.customerAccount.update({ where: { id: c.account.id }, data: { passwordHash: await hashPassword(p.data.next) } });
+  // Sign out every other device (a stolen session ends here), and keep this one signed in.
+  await db.customerSession.deleteMany({ where: { accountId: c.account.id } });
+  await createCustomerSession(c.account.id, c.company.slug);
   await audit(c.companyId, actor(c), "profile.passwordChanged", { type: "customer", id: c.customerId });
   return { ok: true, message: "settings.passwordChanged" };
 }
@@ -414,6 +443,8 @@ const sameAddress = (a: { street: string; unit: string | null; city: string; sta
 
 export async function saveMyProperty(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const c = await customerOrThrow();
+  const limited = tooMany(`cprop:${c.account.id}`, 20, HOUR);
+  if (limited) return limited;
   const id = String(fd.get("id") || "");
   const a = parseForm(addressSchema, formToObject(fd, "a_"), "a_");
   const f = parseForm(propertySchema, Object.fromEntries(fd));
@@ -481,7 +512,8 @@ async function switchPrimary(c: CustomerCtx, propertyId: string) {
   const target = await db.property.findFirst({ where: { id: propertyId, ...propertyScope(c) } });
   if (!target || current?.id === target.id) return;
   await db.$transaction([
-    db.property.updateMany({ where: { customerId: c.customerId, isPrimary: true }, data: { isPrimary: false } }),
+    // Within the account's own scope: an unverified account never touches the business's properties.
+    db.property.updateMany({ where: { ...propertyScope(c), isPrimary: true }, data: { isPrimary: false } }),
     db.property.update({ where: { id: target.id }, data: { isPrimary: true } }),
     db.addressChange.create({
       data: { companyId: c.companyId, customerId: c.customerId, fromPropertyId: current?.id ?? null, toPropertyId: target.id, oldAddress: current ? formatAddress(current) : "—", newAddress: formatAddress(target), flaggedCount: 0, status: "PENDING" },
@@ -493,6 +525,8 @@ async function switchPrimary(c: CustomerCtx, propertyId: string) {
 
 export async function setPrimaryProperty(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const c = await customerOrThrow();
+  const limited = tooMany(`cprop:${c.account.id}`, 20, HOUR);
+  if (limited) return limited;
   await switchPrimary(c, String(fd.get("id") || ""));
   revalidatePortal();
   return { ok: true, message: "portal.profile.addressSaved" };
@@ -516,6 +550,8 @@ export async function removeMyProperty(_: ActionResult | null, fd: FormData): Pr
 
 export async function saveMyHomeAccess(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const c = await customerOrThrow();
+  const limited = tooMany(`cprop:${c.account.id}`, 20, HOUR);
+  if (limited) return limited;
   const prop = await db.property.findFirst({ where: { id: String(fd.get("propertyId") || ""), ...propertyScope(c) }, select: { id: true } });
   if (!prop) return { ok: false, message: "common.notFound" };
   const raw = Object.fromEntries(fd) as Record<string, string>;

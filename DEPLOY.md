@@ -22,6 +22,7 @@ permanent disk for photos and files. The live site starts empty. Your PC keeps i
 | `APP_URL` | Your own domain | `https://app.yourdomain.com`, after adding the domain under service → Settings → Custom Domains. Until then Render's own address is used |
 | `ANTHROPIC_API_KEY` | AI quotes, route review, message translation | Not in `render.yaml`; add it by hand when wanted |
 | `DEMO_ENABLED` | The public demo | Leave unset: demo sign-in stays off |
+| `CLIENT_IP_HEADER` | Sign-in and sign-up rate limits | **Required.** `render.yaml` sets it to `cf-connecting-ip` (a header Render's edge sets and visitors can't forge). Check it is present before each deploy. If it is missing, the server logs a warning at startup and the limits fall back to a header visitors can fake, so one person could get around them or lock everyone out. On another host, name the header that host sets to the visitor's IP |
 
 Online card payments are not implemented. Payments are recorded by hand.
 

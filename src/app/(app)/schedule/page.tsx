@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CalendarPlus, ChevronLeft, ChevronRight, CalendarX2, Route } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireCtx } from "@/lib/context";
-import { addDays, addMonths, isDate, startOfMonth, startOfWeek, endOfMonth } from "@/lib/dates";
+import { addDays, addMonths, isDate, maxDate, minDate, startOfMonth, startOfWeek, endOfMonth } from "@/lib/dates";
 import { ensureGenerated } from "@/features/scheduling/recurrence";
 import { AppointmentCard, type ApptView } from "@/features/scheduling/appointment-card";
 import { Card, EmptyState, LinkButton, PageHeader, cn } from "@/components/ui";
@@ -19,7 +19,8 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
   const ctx = await requireCtx();
   const { t, fmt, today } = ctx;
   const view: View = sp.view === "day" || sp.view === "month" ? sp.view : "week";
-  const date = isDate(sp.date) ? sp.date : today;
+  // Clamp to ±5 years: viewing a far-future date would generate recurring visits all the way out to it.
+  const date = isDate(sp.date) ? maxDate(addMonths(today, -60), minDate(sp.date, addMonths(today, 60))) : today;
   const cleanerFilter = sp.cleaner || "";
 
   let from: string, to: string, prev: string, next: string, title: string;

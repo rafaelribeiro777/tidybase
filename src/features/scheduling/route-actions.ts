@@ -8,6 +8,8 @@ import { requireCtx } from "@/lib/context";
 import { isDate } from "@/lib/dates";
 import { optimizeRoutes, summarizeRoute, validatePlan, type RoutePlan } from "@/features/scheduling/routing";
 import type { ActionResult } from "@/lib/validation";
+import { aiBudgetExceeded } from "@/lib/ai-budget";
+import { rateLimited } from "@/lib/rate-limit";
 import { loadRouteDay } from "./route-day";
 import { reviewRoutesWithClaude, routeAiAvailable } from "./route-ai";
 
@@ -23,6 +25,8 @@ export type RouteSuggestion = {
 export async function suggestRoutes(date: string): Promise<{ ok: true; suggestion: RouteSuggestion } | { ok: false; message: string }> {
   const ctx = await requireCtx();
   if (!isDate(date)) return { ok: false, message: "validation.date" };
+  // Per-user limit (each suggestion can geocode addresses and call Claude).
+  if (rateLimited(`ai-action:${ctx.user.id}`, 30, 3600_000)) return { ok: false, message: "bookings.tooMany" };
   const { jobs, supervisors } = await loadRouteDay(ctx, date, { geocodeMissing: true });
   if (!supervisors.length) return { ok: false, message: "routes.noSupervisors" };
   if (!jobs.length) return { ok: false, message: "routes.noJobs" };
@@ -30,6 +34,10 @@ export async function suggestRoutes(date: string): Promise<{ ok: true; suggestio
 
   if (!routeAiAvailable()) {
     return { ok: true, suggestion: { source: "optimizer", plan: optimizerPlan, summary: null, notes: {}, aiProblem: null } };
+  }
+  // The company's daily AI budget used up: the built-in optimizer's plan, with the reason shown.
+  if (aiBudgetExceeded(ctx.companyId)) {
+    return { ok: true, suggestion: { source: "optimizer", plan: optimizerPlan, summary: null, notes: {}, aiProblem: "routes.ai.rateLimited" } };
   }
   const ai = await reviewRoutesWithClaude({
     date,

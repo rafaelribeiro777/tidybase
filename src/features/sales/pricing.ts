@@ -47,7 +47,8 @@ export function sumItems(items: LineItem[]) {
 
 export function invoiceTotals(items: LineItem[], discountCents: number, taxRatePct: number) {
   const subtotal = sumItems(items);
-  const discount = Math.min(Math.max(0, discountCents), subtotal);
+  // Between 0 and the subtotal, also when the subtotal is negative (never a negative discount).
+  const discount = Math.max(0, Math.min(discountCents, Math.max(subtotal, 0)));
   const tax = Math.round(((subtotal - discount) * Math.max(0, taxRatePct)) / 100);
   return { subtotal, discount, tax, total: subtotal - discount + tax };
 }

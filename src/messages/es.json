@@ -62,7 +62,8 @@
     "pastDate": "Elige una fecha futura.",
     "passwordSame": "Elige una contraseña distinta de la actual.",
     "photoType": "Sube fotos JPG, PNG o WebP.",
-    "photoSize": "Cada foto debe pesar menos de 10 MB."
+    "photoSize": "Cada foto debe pesar menos de 10 MB.",
+    "tooManyItems": "Un documento puede tener como máximo 200 líneas."
   },
   "auth": {
     "welcomeBack": "Bienvenido de nuevo",

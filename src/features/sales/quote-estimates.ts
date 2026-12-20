@@ -2,6 +2,7 @@
 // pricing rules, refined by Claude when AI-assisted quoting is on and configured, and handles the
 // automated customer communication. Nothing here approves a price, confirms a visit or charges.
 import { db } from "@/lib/db";
+import { aiBudgetExceeded } from "@/lib/ai-budget";
 import { createTranslator } from "@/lib/i18n/translate";
 import { parseDiscounts } from "@/features/sales/pricing";
 import { computeEstimate, parseQuotePricing, type Estimate } from "@/features/sales/quote-pricing";
@@ -21,6 +22,10 @@ type Req = NonNullable<Awaited<ReturnType<typeof loadRequest>>>;
 function hasPets(r: Req) {
   return !!r.pets?.trim();
 }
+
+// Claude's text for the customer never carries links (a customer could try to plant one through
+// their request's free text; the customer sees this text in the portal).
+const stripUrls = (text: string) => text.replace(/\bhttps?:\/\/\S+|\bwww\.\S+/gi, "").replace(/[ \t]{2,}/g, " ").trim();
 
 /** Builds (and stores) a new estimate. `useAi` asks Claude to review when the company allows it. */
 export async function buildEstimate(requestId: string, opts: { useAi: boolean }) {
@@ -46,7 +51,10 @@ export async function buildEstimate(requestId: string, opts: { useAi: boolean })
   let source: "AI" | "RULES" = "RULES";
   let aiProblem: string | null = null;
   let review: { conditionLevel: Estimate["conditionLevel"]; addOnIds: string[]; customerMessage: string; managerNotes: string; followUps: string[] } | null = null;
-  if (opts.useAi && r.company.aiQuoting && quoteAiAvailable()) {
+  // The company's daily AI budget used up: the pricing rules alone make the estimate.
+  const aiAllowed = opts.useAi && r.company.aiQuoting && quoteAiAvailable();
+  if (aiAllowed && aiBudgetExceeded(r.companyId)) aiProblem = "routes.ai.rateLimited";
+  else if (aiAllowed) {
     const res = await reviewQuoteRequestWithClaude({
       customerLocale: r.locale,
       managerLocale: r.company.defaultLocale,
@@ -76,7 +84,7 @@ export async function buildEstimate(requestId: string, opts: { useAi: boolean })
     });
     if (res.ok) {
       source = "AI";
-      review = res;
+      review = { ...res, customerMessage: stripUrls(res.customerMessage), followUps: res.followUps.map(stripUrls).filter(Boolean) };
     } else aiProblem = res.reason;
   }
 

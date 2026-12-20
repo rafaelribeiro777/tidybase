@@ -12,7 +12,7 @@ import {
   hashPassword,
   recordFailedAttempt,
   tooManyAttempts,
-  verifyPassword,
+  verifyPasswordOrDummy,
 } from "@/lib/auth";
 import { getPublicLocale } from "@/lib/context";
 import { LOCALE_COOKIE, isLocale } from "@/lib/i18n/config";
@@ -98,13 +98,20 @@ export async function login(_: ActionResult | null, fd: FormData): Promise<Actio
   const p = parseForm(loginSchema, Object.fromEntries(fd));
   if (!p.success) return fail(p.errors);
   const email = p.data.email.toLowerCase();
-  if (tooManyAttempts(email) || rateLimited(`login:${clientIp(await headers())}`, 60, 15 * 60_000)) return { ok: false, message: "auth.tooManyAttempts" };
-  const user = await db.user.findUnique({ where: { email } });
-  if (!user || !(await verifyPassword(p.data.password, user.passwordHash))) {
+  const ip = clientIp(await headers());
+  // Lockout per email+IP (8) and per email alone (30): see tooManyAttempts in src/lib/auth.ts.
+  const pairKey = `${email}|${ip}`;
+  if (tooManyAttempts(pairKey) || tooManyAttempts(email, 30) || rateLimited(`login:${ip}`, 60, 15 * 60_000)) return { ok: false, message: "auth.tooManyAttempts" };
+  const user = await db.user.findUnique({ where: { email }, include: { company: { select: { isDemo: true } } } });
+  // Always one bcrypt compare, so the answer takes as long for an unknown email. The shared demo
+  // workspace is entered only through the demo buttons, never with a password.
+  if (!(await verifyPasswordOrDummy(p.data.password, user?.passwordHash)) || !user || user.company.isDemo) {
+    recordFailedAttempt(pairKey);
     recordFailedAttempt(email);
     return { ok: false, message: "auth.invalidCredentials", errors: { password: "auth.invalidCredentials" } };
   }
   if (!user.active) return { ok: false, message: "auth.accountDisabled" };
+  clearAttempts(pairKey);
   clearAttempts(email);
   await createSession(user.id);
   await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });

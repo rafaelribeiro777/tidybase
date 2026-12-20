@@ -12,6 +12,7 @@ import { ASSIGNABLE_ROLES, isAdminRole } from "@/lib/permissions";
 import { PAY_TYPES } from "@/features/team/payroll";
 import { fail, parseForm, zBool, zEmailOpt, zEmailReq, zFloatOpt, zMoneyOpt, zPhoneOpt, zReq, type ActionResult } from "@/lib/validation";
 import { withToast } from "@/lib/action-helpers";
+import { rateLimited } from "@/lib/rate-limit";
 import { runOnboarding } from "@/features/training/assignments";
 
 const memberSchema = z.object({
@@ -102,12 +103,15 @@ const tempPassword = z.string().min(8, "validation.passwordLength").max(200);
 /** Creates a login for a team member. The member must choose a new password at first sign-in. */
 export async function createLogin(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const ctx = await requireCtx();
+  if (ctx.company.isDemo) return { ok: false, message: "demo.readonlyAccount" };
   const p = parseForm(z.object({ cleanerId: z.string().min(1), email: zEmailReq, password: tempPassword }), Object.fromEntries(fd));
   if (!p.success) return fail(p.errors);
   const c = await db.cleaner.findFirst({ where: { id: p.data.cleanerId, companyId: ctx.companyId }, include: { user: true } });
   if (!c) return { ok: false, message: "common.notFound" };
   if (c.user) return { ok: false, message: "team.hasLogin" };
   const email = p.data.email.toLowerCase();
+  // "Email taken" tells whether an address has a TidyBase login anywhere: limit how often it can be asked.
+  if (rateLimited(`team-email:${ctx.companyId}`, 20, 3600_000)) return { ok: false, message: "bookings.tooMany" };
   if (await db.user.findUnique({ where: { email } })) return fail({ email: "validation.emailTaken" });
   await db.user.create({
     data: {
@@ -128,9 +132,12 @@ export async function createLogin(_: ActionResult | null, fd: FormData): Promise
 /** Adds a Manager: full administrative access, identical to the Owner. */
 export async function createManager(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const ctx = await requireCtx();
+  if (ctx.company.isDemo) return { ok: false, message: "demo.readonlyAccount" };
   const p = parseForm(z.object({ name: zReq(100), email: zEmailReq, password: tempPassword }), Object.fromEntries(fd));
   if (!p.success) return fail(p.errors);
   const email = p.data.email.toLowerCase();
+  // Same limit as createLogin (shared key): "email taken" must not become an unlimited lookup.
+  if (rateLimited(`team-email:${ctx.companyId}`, 20, 3600_000)) return { ok: false, message: "bookings.tooMany" };
   if (await db.user.findUnique({ where: { email } })) return fail({ email: "validation.emailTaken" });
   await db.user.create({
     data: {
@@ -147,9 +154,13 @@ export async function createManager(_: ActionResult | null, fd: FormData): Promi
   return { ok: true, message: "team.managerCreated" };
 }
 
-/** Loads a user of this company that the current admin may manage (never the Owner, never yourself). */
+/**
+ * Loads a user of this company that the current admin may manage (never the Owner, never yourself).
+ * The shared demo workspace's logins can't be changed (roles, access, passwords).
+ */
 async function manageableUser(userId: string) {
   const ctx = await requireCtx();
+  if (ctx.company.isDemo) return { ctx, user: null, error: "demo.readonlyAccount" };
   const user = await db.user.findFirst({ where: { id: userId, companyId: ctx.companyId } });
   if (!user) return { ctx, user: null, error: "common.notFound" };
   if (user.role === "OWNER" || user.id === ctx.user.id) return { ctx, user: null, error: "team.cannotChangeSelfOrOwner" };
@@ -182,7 +193,11 @@ export async function setUserActive(_: ActionResult | null, fd: FormData): Promi
   const { user, error } = await manageableUser(String(fd.get("userId") || ""));
   if (!user) return { ok: false, message: error! };
   const active = fd.get("active") === "true";
-  await db.user.update({ where: { id: user.id }, data: { active } });
+  // Enabling a field login also reactivates its worker profile: an active login always has an active profile.
+  await db.$transaction([
+    db.user.update({ where: { id: user.id }, data: { active } }),
+    ...(active && user.cleanerId ? [db.cleaner.updateMany({ where: { id: user.cleanerId, companyId: user.companyId }, data: { active: true } })] : []),
+  ]);
   if (!active) await db.session.deleteMany({ where: { userId: user.id } });
   revalidatePath("/team");
   if (user.cleanerId) revalidatePath(`/team/${user.cleanerId}`);

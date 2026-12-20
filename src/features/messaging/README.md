@@ -93,8 +93,18 @@ Main dictionaries: `messages.*` (including the translation labels `messages.tran
     The `source_language` Claude returns replaces the stored `lang` when it differs from the local guess.
   - **Failures:** any failed translation of a chunk (API error, refusal, truncated or unparsable answer,
     network error, missing item) is recorded in the in-memory `state.failed`. It isn't retried for 10
-    minutes, and the reader sees the original. Translations are merged into the JSON inside a
+    minutes, and the reader sees the original. `markFailed` keeps that map under 5,000 entries (expired
+    ones are pruned first, then the oldest). Translations are merged into the JSON inside a
     transaction, so different languages don't overwrite each other.
+  - **AI budget:** before each Claude call (one per chunk of up to 20 messages), `run()` checks
+    `aiBudgetExceeded(companyId)` (`src/lib/ai-budget.ts`: a shared in-memory cap of
+    `AI_CALLS_PER_COMPANY_PER_DAY` Claude calls per company per day, also used by quote estimates,
+    request translation and route suggestions). When it is used up, the chunk is marked failed and
+    skipped, and readers see the original text.
+- Send limits (in memory, `rateLimited` from `src/lib/rate-limit.ts`, answer `bookings.tooMany`): `sendCustomerMessage`
+  `cmsg:<accountId>` 30 per hour, checked before the attachment is saved (and the attachment is deleted
+  again if the database writes fail); staff `sendMessage` and `replyToCustomer` share `smsg:<userId>`,
+  60 per hour.
 - Revalidation: `sendMessage` revalidates `/messages`, `/messages/[threadUserId]` and `/work/messages`; the conversation actions revalidate `/portal/messages` and the `/messages` and `/work` layouts.
 
 ## Connections

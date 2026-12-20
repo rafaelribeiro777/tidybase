@@ -19,6 +19,19 @@ export function requestScope(c: CustomerCtx) {
   return c.verified ? { companyId: c.companyId, customerId: c.customerId } : { companyId: c.companyId, customerId: c.customerId, accountId: c.account.id };
 }
 
+/**
+ * The customer's own notifications. An unverified account also never sees anything created before
+ * it signed up (defense in depth: such rows shouldn't exist, see the portal README).
+ */
+export function notificationScope(c: CustomerCtx) {
+  return {
+    companyId: c.companyId,
+    audience: "CUSTOMER",
+    customerId: c.customerId,
+    ...(c.verified ? {} : { createdAt: { gte: c.account.createdAt } }),
+  };
+}
+
 const ADDRESS = { id: true, label: true, street: true, unit: true, city: true, state: true, zip: true, country: true } as const;
 
 export async function listMyProperties(c: CustomerCtx) {
@@ -184,7 +197,7 @@ export async function resolveSupervisor(companyId: string, customerId: string, t
 
 export async function customerUnread(c: CustomerCtx) {
   const [notifications, messages] = await Promise.all([
-    db.notification.count({ where: { companyId: c.companyId, audience: "CUSTOMER", customerId: c.customerId, readAt: null } }),
+    db.notification.count({ where: { ...notificationScope(c), readAt: null } }),
     c.verified
       ? db.customerMessage.count({ where: { companyId: c.companyId, conversation: { customerId: c.customerId }, sender: { not: "CUSTOMER" }, readByCustomerAt: null } })
       : Promise.resolve(0),

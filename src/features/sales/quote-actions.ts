@@ -50,6 +50,8 @@ export async function saveQuote(_: ActionResult | null, fd: FormData): Promise<A
   if (!p.success || !items.ok || (who && !who.ok)) return fail(errors);
 
   const subtotal = sumItems(items.items);
+  // Negative lines are allowed (e.g. a credit), but the quote as a whole can't be worth less than zero.
+  if (subtotal < 0) return fail({ items: "validation.positive" });
   const discount = Math.min(p.data.discountCents ?? 0, Math.max(subtotal, 0));
   const data = {
     serviceTypeId: await ownedServiceTypeId(ctx.companyId, p.data.serviceTypeId),
@@ -140,7 +142,13 @@ export async function approveQuote(_: ActionResult | null, fd: FormData): Promis
   if (!q || q.status !== "DRAFT") return { ok: false, message: "common.notFound" };
   if (!q._count.items || q.totalCents <= 0) return { ok: false, message: "qdoc.emptyQuote" };
   if (q.expiresAt < ctx.today) return { ok: false, message: "qdoc.expiredDate" };
-  await db.quote.update({ where: { id: q.id }, data: { approvedAt: new Date(), approvedByName: ctx.user.name } });
+  // Approve exactly the version checked above: a save, send or second approval in between changes
+  // updatedAt (or the status), and then nothing is written.
+  const res = await db.quote.updateMany({
+    where: { id: q.id, companyId: ctx.companyId, status: "DRAFT", updatedAt: q.updatedAt },
+    data: { approvedAt: new Date(), approvedByName: ctx.user.name },
+  });
+  if (!res.count) return { ok: false, message: "qdoc.locked" };
   if (q.quoteRequestId) await db.quoteRequest.update({ where: { id: q.quoteRequestId }, data: { status: "APPROVED" } });
   await audit(ctx.companyId, { type: "USER", id: ctx.user.id, name: ctx.user.name }, "quote.approved", { type: "quote", id: q.id }, { totalCents: q.totalCents });
   revalidatePath(`/quotes/${q.id}`);
@@ -156,8 +164,14 @@ export async function sendQuoteToPortal(_: ActionResult | null, fd: FormData): P
   if (!q.approvedAt) return { ok: false, message: "qdoc.approveFirst" };
   if (!["DRAFT", "SENT"].includes(q.status)) return { ok: false, message: "qdoc.locked" };
   if (q.expiresAt < ctx.today) return { ok: false, message: "qdoc.expiredDate" };
+  // Send exactly the approved version checked above: if the quote was edited (approval cleared),
+  // decided or converted in the meantime, nothing is written and the customer isn't notified.
+  const res = await db.quote.updateMany({
+    where: { id: q.id, companyId: ctx.companyId, approvedAt: { not: null }, status: { in: ["DRAFT", "SENT"] }, updatedAt: q.updatedAt },
+    data: { status: "SENT", sentAt: new Date() },
+  });
+  if (!res.count) return { ok: false, message: "qdoc.locked" };
   const r = await db.quoteRequest.update({ where: { id: q.quoteRequestId }, data: { status: "SENT" } });
-  await db.quote.update({ where: { id: q.id }, data: { status: "SENT", sentAt: new Date() } });
   await notifyCustomer(ctx.companyId, q.customerId, "quoteReady", { number: q.number, totalCents: q.totalCents, expiresDate: q.expiresAt }, `/portal/quotes/${r.id}`, { email: true });
   await audit(ctx.companyId, { type: "USER", id: ctx.user.id, name: ctx.user.name }, "quote.sentToPortal", { type: "quote", id: q.id });
   revalidatePath(`/quotes/${q.id}`);
@@ -173,6 +187,9 @@ export async function sendQuote(_: ActionResult | null, fd: FormData): Promise<A
   if (!doc) return { ok: false, message: "common.notFound" };
   const q = doc.quote;
   if (q.quoteRequestId && !q.approvedAt) return { ok: false, message: "qdoc.approveFirst" };
+  if (q.status !== "DRAFT" && q.status !== "SENT") return { ok: false, message: "qdoc.locked" };
+  if (q.expiresAt < ctx.today) return { ok: false, message: "qdoc.expiredDate" };
+  if (q.totalCents <= 0) return { ok: false, message: "qdoc.emptyQuote" };
   if (!q.customer.email) return { ok: false, message: "email.noCustomerEmail" };
   const { makeFormatters } = await import("@/lib/format");
   const fmt = makeFormatters(q.customer.locale, q.company.currency, q.company.timezone);
@@ -193,9 +210,9 @@ export async function sendQuote(_: ActionResult | null, fd: FormData): Promise<A
     relatedId: q.id,
   });
   if (status === "SENT" && q.status === "DRAFT") {
-    await db.quote.update({ where: { id }, data: { status: "SENT", sentAt: q.sentAt ?? new Date() } });
+    const res = await db.quote.updateMany({ where: { id, companyId: ctx.companyId, status: "DRAFT" }, data: { status: "SENT", sentAt: q.sentAt ?? new Date() } });
     // An emailed portal quote is also open for the customer's decision in their portal.
-    if (q.quoteRequestId) await db.quoteRequest.update({ where: { id: q.quoteRequestId }, data: { status: "SENT" } });
+    if (res.count && q.quoteRequestId) await db.quoteRequest.update({ where: { id: q.quoteRequestId }, data: { status: "SENT" } });
   }
   revalidatePath(`/quotes/${id}`);
   return emailResult(status);
@@ -204,8 +221,21 @@ export async function sendQuote(_: ActionResult | null, fd: FormData): Promise<A
 export async function deleteQuote(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const ctx = await requireCtx();
   const id = String(fd.get("id") || "");
-  const res = await db.quote.deleteMany({ where: { id, companyId: ctx.companyId, status: { not: "CONVERTED" } } });
-  if (!res.count) return { ok: false, message: "quotes.cannotDelete" };
+  const q = await db.quote.findFirst({ where: { id, companyId: ctx.companyId }, select: { number: true, status: true, quoteRequestId: true, totalCents: true } });
+  if (!q) return { ok: false, message: "common.notFound" };
+  if (q.status === "CONVERTED") return { ok: false, message: "quotes.cannotDelete" };
+  // A portal quote the customer accepted or declined is the record of their decision: keep it.
+  if (q.quoteRequestId && (q.status === "APPROVED" || q.status === "REJECTED")) return { ok: false, message: "qdoc.locked" };
+  const res = await db.quote.deleteMany({
+    where: {
+      id,
+      companyId: ctx.companyId,
+      status: { not: "CONVERTED" },
+      NOT: { quoteRequestId: { not: null }, status: { in: ["APPROVED", "REJECTED"] } },
+    },
+  });
+  if (!res.count) return { ok: false, message: "qdoc.locked" };
+  await audit(ctx.companyId, { type: "USER", id: ctx.user.id, name: ctx.user.name }, "quote.deleted", { type: "quote", id }, { number: q.number, status: q.status, totalCents: q.totalCents });
   redirect(withToast("/quotes", "quotes.deleted"));
 }
 

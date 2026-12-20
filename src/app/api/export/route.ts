@@ -6,8 +6,8 @@ function csv(rows: Record<string, unknown>[]) {
   const cols = Object.keys(rows[0]);
   const esc = (v: unknown) => {
     const s = v == null ? "" : v instanceof Date ? v.toISOString() : String(v);
-    // Neutralize spreadsheet formula injection.
-    const safe = /^[=+\-@]/.test(s) ? `'${s}` : s;
+    // Neutralize spreadsheet formula injection: a formula trigger after optional leading spaces, or a leading tab/CR.
+    const safe = /^\s*[=+\-@]|^[\t\r]/.test(s) ? `'${s}` : s;
     return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
   };
   return [cols.join(","), ...rows.map((r) => cols.map((c) => esc(r[c])).join(","))].join("\n");
@@ -67,7 +67,7 @@ export async function GET(req: Request) {
       rows = list.map((p) => ({ date: p.date, invoice: p.invoice.number, customer: p.invoice.customer.name, amount: (p.amountCents / 100).toFixed(2), method: p.method, source: p.source }));
     } else return new Response("Unknown entity", { status: 400 });
     return new Response("﻿" + csv(rows), {
-      headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${entity}-${stamp}.csv"` },
+      headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${entity}-${stamp}.csv"`, "Cache-Control": "private, no-store" },
     });
   }
 
@@ -96,6 +96,6 @@ export async function GET(req: Request) {
     2,
   );
   return new Response(body, {
-    headers: { "Content-Type": "application/json", "Content-Disposition": `attachment; filename="tidybase-backup-${stamp}.json"` },
+    headers: { "Content-Type": "application/json", "Content-Disposition": `attachment; filename="tidybase-backup-${stamp}.json"`, "Cache-Control": "private, no-store" },
   });
 }

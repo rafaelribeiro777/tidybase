@@ -16,6 +16,16 @@ export async function verifyPassword(pw: string, hash: string) {
   return bcrypt.compare(pw, hash);
 }
 
+// Compared against when there is no account, so a sign-in takes as long whether or not the account
+// exists (the timing must not reveal which emails/phones have an account).
+const DUMMY_HASH = bcrypt.hashSync("tidybase-no-account", 10);
+
+/** Like verifyPassword, but for a lookup that may have found no account: always runs one bcrypt compare. */
+export async function verifyPasswordOrDummy(pw: string, hash: string | null | undefined) {
+  const ok = await bcrypt.compare(pw, hash ?? DUMMY_HASH);
+  return !!hash && ok;
+}
+
 export async function createSession(userId: string) {
   const token = crypto.randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 86400_000);
@@ -54,11 +64,13 @@ export async function getSessionUser() {
   return session.user;
 }
 
-// Basic in-memory brute-force protection for sign-in (per email + per process).
+// Basic in-memory brute-force protection for sign-in (per process). Sign-in keys each account twice:
+// "<login>|<ip>" (8 failures lock that pair, so a stranger can't lock the real owner out from another
+// network) and "<login>" alone with a higher limit (30), which still caps guessing spread over many IPs.
 const attempts = new Map<string, { count: number; until: number }>();
-export function tooManyAttempts(key: string) {
+export function tooManyAttempts(key: string, max = 8) {
   const a = attempts.get(key);
-  return !!a && a.count >= 8 && a.until > Date.now();
+  return !!a && a.count >= max && a.until > Date.now();
 }
 export function recordFailedAttempt(key: string) {
   const now = Date.now();

@@ -6,7 +6,7 @@ import { endTime } from "@/lib/dates";
 import { formatAddress } from "@/features/customers/geocode";
 import { describeRecurrence, APPOINTMENT_TONES } from "@/lib/status";
 import { REQUEST_TONES, requestStatus } from "@/features/portal/portal-constants";
-import { listMyAppointments, listMyRequests, resolveSupervisor } from "@/features/portal/portal-data";
+import { listMyAppointments, listMyRequests, notificationScope, resolveSupervisor } from "@/features/portal/portal-data";
 import { renderNotification } from "@/features/messaging/notify";
 import { Badge, Card, LinkButton } from "@/components/ui";
 import { InfoRow } from "@/features/portal/info-row";
@@ -23,7 +23,7 @@ export default async function PortalHome() {
   const [upcoming, requests, notes, supervisor] = await Promise.all([
     listMyAppointments(c, "upcoming", 1),
     listMyRequests(c),
-    db.notification.findMany({ where: { companyId: c.companyId, audience: "CUSTOMER", customerId: c.customerId, readAt: null }, orderBy: { createdAt: "desc" }, take: 3 }),
+    db.notification.findMany({ where: { ...notificationScope(c), readAt: null }, orderBy: { createdAt: "desc" }, take: 3 }),
     c.verified ? resolveSupervisor(c.companyId, c.customerId, c.today) : Promise.resolve(null),
   ]);
   const next = upcoming[0];

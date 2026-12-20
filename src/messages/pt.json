@@ -62,7 +62,8 @@
     "pastDate": "Escolha uma data futura.",
     "passwordSame": "Escolha uma senha diferente da atual.",
     "photoType": "Envie fotos JPG, PNG ou WebP.",
-    "photoSize": "Cada foto deve ter menos de 10 MB."
+    "photoSize": "Cada foto deve ter menos de 10 MB.",
+    "tooManyItems": "Um documento pode ter no máximo 200 linhas."
   },
   "auth": {
     "welcomeBack": "Bem-vindo de volta",

@@ -280,11 +280,14 @@ export async function saveLanguageSettings(_: ActionResult | null, fd: FormData)
 
 export async function saveAccount(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const ctx = await requireCtx();
-  const p = parseForm(z.object({ name: zReq(100), email: zEmailReq }), Object.fromEntries(fd));
+  const p = parseForm(z.object({ name: zReq(100), email: zEmailReq, current: zOpt(200) }), Object.fromEntries(fd));
   if (!p.success) return fail(p.errors);
   const email = p.data.email.toLowerCase();
   if (email !== ctx.user.email) {
     if (ctx.company.isDemo) return { ok: false, message: "demo.readonlyAccount" };
+    // Password resets go to the login email, so changing it needs the current password.
+    if (!p.data.current) return fail({ current: "validation.required" });
+    if (!(await verifyPassword(p.data.current, ctx.user.passwordHash))) return fail({ current: "auth.wrongPassword" });
     if (await db.user.findUnique({ where: { email } })) return fail({ email: "validation.emailTaken" });
   }
   await db.user.update({ where: { id: ctx.user.id }, data: { name: p.data.name, email } });
@@ -295,6 +298,7 @@ export async function saveAccount(_: ActionResult | null, fd: FormData): Promise
 /** Any role: change your own password. Also completes a required first-login password change. */
 export async function changePassword(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const ctx = await requireMember({ allowPasswordChange: true });
+  if (ctx.company.isDemo) return { ok: false, message: "demo.readonlyAccount" };
   const p = parseForm(
     z.object({ current: zReq(200), next: z.string().min(8, "validation.passwordLength").max(200), confirm: z.string() }).refine((d) => d.next === d.confirm, {
       path: ["confirm"],
@@ -316,6 +320,8 @@ export async function changePassword(_: ActionResult | null, fd: FormData): Prom
 
 export async function signOutEverywhere(): Promise<ActionResult> {
   const ctx = await requireMember({ allowPasswordChange: true });
+  // The demo logins are shared: one visitor must not sign everyone else out.
+  if (ctx.company.isDemo) return { ok: false, message: "demo.readonlyAccount" };
   await db.session.deleteMany({ where: { userId: ctx.user.id } });
   redirect("/login");
 }
