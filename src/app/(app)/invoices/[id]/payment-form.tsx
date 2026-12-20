@@ -10,12 +10,12 @@ import { buttonClass } from "@/components/ui";
 
 export const METHODS = ["CASH", "CHECK", "CARD", "BANK_TRANSFER", "ZELLE", "VENMO", "OTHER"];
 
-export function PaymentForm({ invoiceId, balanceCents, today }: { invoiceId: string; balanceCents: number; today: string }) {
+export function PaymentForm({ invoiceId, balanceCents, today, primary = true }: { invoiceId: string; balanceCents: number; today: string; primary?: boolean }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   if (!open)
     return (
-      <button type="button" onClick={() => setOpen(true)} className={buttonClass("primary", "sm")}>
+      <button type="button" onClick={() => setOpen(true)} className={buttonClass(primary ? "primary" : "secondary", "sm")}>
         <Wallet className="h-4 w-4" /> {t("invoices.recordPayment")}
       </button>
     );

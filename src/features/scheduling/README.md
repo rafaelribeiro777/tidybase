@@ -18,7 +18,7 @@ tools on the visit page live in `src/features/jobs`.
 | `route-day.ts` | server-only data access/logic | `loadRouteDay(ctx, date, { geocodeMissing })`: the day's SCHEDULED/IN_PROGRESS/COMPLETED visits as `RouteBoardJob` (customer name, service, address, employee first names; `locked` = status not SCHEDULED) plus active SUPERVISOR cleaners. No guard inside. |
 | `route-ai.ts` | server-only data access/logic | `reviewRoutesWithClaude`, `routeAiAvailable()` (true only when `ANTHROPIC_API_KEY` is set), `ROUTE_AI_MODEL`, type `AiRouteResult`. No guard inside. |
 | `route-actions.ts` | server actions ("use server") | `suggestRoutes(date)` (called directly from the client with a date string, not a form action) and `saveRoutes` (form action with a JSON `plan` field); type `RouteSuggestion`. |
-| `appointment-card.tsx` | server component (no directive; `t`/`fmt` are props, no hooks) | `AppointmentCard` (time, recurring icon, customer name, street address, crew, status badge; links to `/schedule/[id]`), `CleanerDots` (crew chips), type `ApptView`. |
+| `appointment-card.tsx` | server component (no directive; `t`/`fmt` are props, no hooks) | `AppointmentCard` (time, recurring icon, customer name, street address, crew, status badge; the `compact` week-view card shows crew color dots instead of chips and badge; links to `/schedule/[id]`), `CleanerDots` (crew chips), type `ApptView`. |
 
 ## Screens (routes)
 

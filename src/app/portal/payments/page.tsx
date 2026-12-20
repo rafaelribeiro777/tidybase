@@ -1,10 +1,10 @@
-import { CreditCard, Download, Landmark, Smartphone, Wallet } from "lucide-react";
+import { CreditCard, Download, FileText, Landmark, Smartphone, Wallet } from "lucide-react";
 import { requireCustomer } from "@/features/portal/customer-auth";
 import { INVOICE_TONES, invoiceStatus } from "@/lib/status";
 import { providerFor } from "@/features/billing/payments";
 import { GATEWAY_METHODS, type PaymentMethodKind } from "@/features/portal/portal-constants";
 import { listMyInvoices, listMyPayments, listPaymentMethods } from "@/features/portal/portal-data";
-import { Badge, Card, EmptyState, Notice } from "@/components/ui";
+import { Badge, Card, EmptyState, Notice, buttonClass } from "@/components/ui";
 import { ReportPayment } from "./report-payment";
 
 export async function generateMetadata() {
@@ -12,6 +12,7 @@ export async function generateMetadata() {
   return { title: t("portal.nav.payments") };
 }
 
+const sectionTitle = "mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500";
 const ICONS = { ZELLE: Landmark, CARD: CreditCard, APPLE_PAY: Smartphone, IN_APP: Wallet, OTHER: Wallet } as const;
 
 export default async function MyPaymentsPage() {
@@ -33,9 +34,9 @@ export default async function MyPaymentsPage() {
 
       {c.verified && (
         <section>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">{t("portal.payments.outstanding")}</h2>
+          <h2 className={sectionTitle}>{t("portal.payments.outstanding")}</h2>
           {outstanding.length === 0 ? (
-            <div className="rounded-2xl border border-gray-200 bg-white">
+            <div className="rounded-2xl border border-gray-200/80 bg-white shadow-soft">
               <EmptyState icon={Wallet} title={t("portal.payments.allPaid")} />
             </div>
           ) : (
@@ -45,30 +46,31 @@ export default async function MyPaymentsPage() {
                 const pending = inv.paymentSubmissions.reduce((s, p) => s + p.amountCents, 0);
                 const balance = inv.totalCents - inv.paidCents;
                 return (
-                  <li key={inv.id} className="rounded-2xl border border-gray-200 bg-white p-4 shadow-soft">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <p className="font-medium text-gray-900">{t("invoices.invoiceNumber", { number: inv.number })}</p>
-                        <p className="text-sm text-gray-500">
+                  <li key={inv.id} className="rounded-2xl border border-gray-200/80 bg-white p-5 shadow-soft">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-gray-900">{t("invoices.invoiceNumber", { number: inv.number })}</p>
+                        <p className="mt-0.5 text-sm text-gray-500">
                           {inv.appointment ? `${t("portal.payments.visitOn", { date: fmt.date(inv.appointment.date) })} · ` : ""}
                           {t("invoices.dueOn", { date: fmt.date(inv.dueDate) })}
                         </p>
                       </div>
-                      <div className="text-right">
-                        <p className="text-xl font-semibold tabular-nums text-gray-900">{fmt.money(balance)}</p>
-                        <Badge tone={INVOICE_TONES[st]}>{t(`portal.payments.invoiceStatus.${st}`)}</Badge>
+                      <Badge tone={INVOICE_TONES[st]} className="shrink-0">{t(`portal.payments.invoiceStatus.${st}`)}</Badge>
+                    </div>
+                    <div className="mt-4 flex flex-wrap items-end justify-between gap-3 border-t border-gray-100 pt-4">
+                      <div>
+                        <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{t("portal.payments.balanceDue")}</p>
+                        <p className="text-2xl font-semibold tabular-nums tracking-tight text-gray-900">{fmt.money(balance)}</p>
                       </div>
+                      <a href={`/api/portal/documents/invoice/${inv.id}`} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "sm")}>
+                        <Download className="h-4 w-4" aria-hidden /> {t("portal.payments.viewInvoice")}
+                      </a>
                     </div>
                     {inv.paymentSubmissions.map((p) => (
                       <p key={p.id} className="mt-3 rounded-lg bg-orange-50 px-3 py-2 text-sm text-orange-900">
                         {t("portal.payments.awaitingConfirmation", { amount: fmt.money(p.amountCents), method: p.methodLabel === "ZELLE" ? "Zelle" : p.methodLabel, date: fmt.date(p.sentOn) })}
                       </p>
                     ))}
-                    <div className="mt-3 flex flex-wrap items-center gap-3">
-                      <a href={`/api/portal/documents/invoice/${inv.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-brand-700 hover:underline">
-                        <Download className="h-4 w-4" /> {t("portal.payments.viewInvoice")}
-                      </a>
-                    </div>
                     {manual.length > 0 && balance - pending > 0 && (
                       <div className="mt-3">
                         <ReportPayment invoiceId={inv.id} maxCents={balance - pending} today={c.today} methods={manual.map((m) => ({ id: m.id, label: methodName(m) }))} />
@@ -83,7 +85,7 @@ export default async function MyPaymentsPage() {
       )}
 
       <section>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">{t("portal.payments.howToPay")}</h2>
+        <h2 className={sectionTitle}>{t("portal.payments.howToPay")}</h2>
         {methods.length === 0 ? (
           <Card>
             <p className="text-sm text-gray-600">{c.company.paymentInstructions || t("portal.payments.noMethods", { company: c.company.name })}</p>
@@ -95,9 +97,12 @@ export default async function MyPaymentsPage() {
               const gateway = GATEWAY_METHODS.includes(m.kind as PaymentMethodKind);
               const online = gateway && providerFor(m.kind as PaymentMethodKind);
               return (
-                <li key={m.id} className="rounded-2xl border border-gray-200 bg-white p-4 shadow-soft">
-                  <p className="flex items-center gap-2 font-medium text-gray-900">
-                    <Icon className="h-5 w-5 text-brand-600" /> {methodName(m)}
+                <li key={m.id} className="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-soft">
+                  <p className="flex items-center gap-3 font-semibold text-gray-900">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 ring-1 ring-inset ring-brand-100">
+                      <Icon className="h-[1.125rem] w-[1.125rem] text-brand-600" aria-hidden />
+                    </span>
+                    {methodName(m)}
                   </p>
                   {gateway ? (
                     <p className="mt-2 text-sm text-gray-600">{online ? t("portal.payments.onlineReady") : t("portal.payments.notOnlineYet", { company: c.company.name })}</p>
@@ -116,16 +121,16 @@ export default async function MyPaymentsPage() {
 
       {c.verified && (
         <section>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">{t("portal.payments.history")}</h2>
+          <h2 className={sectionTitle}>{t("portal.payments.history")}</h2>
           {payments.length === 0 ? (
-            <p className="rounded-2xl border border-gray-200 bg-white px-5 py-4 text-sm text-gray-500">{t("portal.payments.noHistory")}</p>
+            <p className="rounded-2xl border border-gray-200/80 bg-white px-5 py-4 text-sm text-gray-500 shadow-soft">{t("portal.payments.noHistory")}</p>
           ) : (
             <Card padded={false}>
               <ul className="divide-y divide-gray-100">
                 {payments.map((p) => (
                   <li key={p.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
                     <span>
-                      <span className="block text-gray-900">{fmt.date(p.date)}</span>
+                      <span className="block font-medium text-gray-900">{fmt.date(p.date)}</span>
                       <span className="block text-xs text-gray-500">
                         {t(`payments.methods.${p.method}`)} · {t("invoices.invoiceNumber", { number: p.invoice.number })}
                       </span>
@@ -139,19 +144,37 @@ export default async function MyPaymentsPage() {
               </ul>
             </Card>
           )}
-          {invoices.some((i) => i.status === "PAID") && (
-            <ul className="mt-3 space-y-1 text-sm">
+        </section>
+      )}
+
+      {c.verified && invoices.some((i) => i.status === "PAID") && (
+        <section>
+          <h2 className={sectionTitle}>{t("portal.payments.paidInvoices")}</h2>
+          <Card padded={false}>
+            <ul className="divide-y divide-gray-100">
               {invoices
                 .filter((i) => i.status === "PAID")
                 .map((i) => (
                   <li key={i.id}>
-                    <a href={`/api/portal/documents/invoice/${i.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-brand-700 hover:underline">
-                      <Download className="h-3.5 w-3.5" /> {t("invoices.invoiceNumber", { number: i.number })} · {fmt.money(i.totalCents)} · {t("portal.payments.invoiceStatus.PAID")}
+                    <a
+                      href={`/api/portal/documents/invoice/${i.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex items-center justify-between gap-3 px-5 py-3 text-sm transition-colors hover:bg-gray-50"
+                    >
+                      <span className="flex min-w-0 items-center gap-3">
+                        <FileText className="h-4 w-4 shrink-0 text-gray-400" aria-hidden />
+                        <span className="truncate font-medium text-gray-900">{t("invoices.invoiceNumber", { number: i.number })}</span>
+                      </span>
+                      <span className="flex shrink-0 items-center gap-3">
+                        <span className="tabular-nums text-gray-700">{fmt.money(i.totalCents)}</span>
+                        <Download className="h-4 w-4 text-brand-700" aria-label={t("portal.payments.viewInvoice")} />
+                      </span>
                     </a>
                   </li>
                 ))}
             </ul>
-          )}
+          </Card>
         </section>
       )}
     </div>

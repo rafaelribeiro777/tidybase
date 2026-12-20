@@ -104,12 +104,14 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <Card title={t("settings.integrationsTitle")}>
           <ul className="divide-y divide-gray-100">
             {integrations.map((i) => (
-              <li key={i.name} className="flex flex-wrap items-start justify-between gap-3 py-3">
-                <div>
+              <li key={i.name} className="flex items-start justify-between gap-4 py-3">
+                <div className="min-w-0">
                   <p className="text-sm font-medium text-gray-900">{i.name}</p>
                   <p className="text-xs text-gray-500">{i.hint}</p>
                 </div>
-                <Badge tone={i.on ? "green" : "gray"}>{i.on ? t("settings.connected") : t("settings.notConnected")}</Badge>
+                <span className="shrink-0">
+                  <Badge tone={i.on ? "green" : "gray"}>{i.on ? t("settings.connected") : t("settings.notConnected")}</Badge>
+                </span>
               </li>
             ))}
           </ul>
@@ -144,7 +146,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   }
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto max-w-5xl">
       <PageHeader title={t("nav.settings")} subtitle={t("settings.subtitle")} />
       <Tabs active={tab} tabs={TABS.map((k) => ({ key: k, href: `/settings?tab=${k}`, label: NEW_TABS.includes(k) ? t(`pset.tabs.${k}`) : t(`settings.tabs.${k}`) }))} />
       {body}

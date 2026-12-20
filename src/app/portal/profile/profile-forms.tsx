@@ -15,12 +15,25 @@ import { Badge, buttonClass, cn } from "@/components/ui";
 export function PhotoForm({ current }: { current: string | null }) {
   const t = useT();
   const router = useRouter();
+  // "Save photo" appears once a new photo is picked (the file input's change event bubbles up to this div).
+  const [picked, setPicked] = useState(false);
   return (
-    <ActionForm action={updateMyPhoto} onSuccess={() => router.refresh()} className="flex flex-wrap items-end gap-3">
-      <PhotoPicker name="photo" label={t("portal.profile.photo")} current={current} />
-      <SubmitButton variant="secondary" size="sm">
-        {t("portal.profile.savePhoto")}
-      </SubmitButton>
+    <ActionForm
+      action={updateMyPhoto}
+      onSuccess={() => {
+        setPicked(false);
+        router.refresh();
+      }}
+      className="flex flex-wrap items-end gap-3"
+    >
+      <div onChange={(e) => setPicked(!!(e.target as HTMLInputElement).files?.length)}>
+        <PhotoPicker name="photo" label={t("portal.profile.photo")} current={current} />
+      </div>
+      {picked && (
+        <SubmitButton size="sm">
+          {t("portal.profile.savePhoto")}
+        </SubmitButton>
+      )}
       {current && (
         <ActionButton action={updateMyPhoto} fields={{ remove: "true" }} variant="ghost" onSuccess={() => router.refresh()}>
           {t("portal.photos.remove")}
@@ -75,7 +88,7 @@ function PropertyForm({ p, geocoding, onDone }: { p?: Prop; geocoding: boolean; 
       }}
       className="space-y-4 rounded-xl border border-gray-200 bg-gray-50 p-4"
     >
-      {p && <input type="hidden" name="id" value={p.id} />}
+      {p && <input type="hidden" hidden name="id" value={p.id} />}
       {p && <p className="rounded-lg bg-orange-50 px-3 py-2 text-xs text-orange-900">{t("portal.profile.addressChangeWarning")}</p>}
       <Input name="label" label={t("portal.profile.addressLabel")} placeholder={t("portal.profile.addressLabelPlaceholder")} defaultValue={p?.label ?? ""} />
       <AddressFields prefix="a_" geocoding={geocoding} defaults={p ? { street: p.street, unit: p.unit, city: p.city, state: p.state, zip: p.zip, country: p.country } : undefined} />
@@ -160,7 +173,7 @@ export function HomeAccessForms({ properties, values }: { properties: { id: stri
         <Select name="pick" label={t("portal.access.forAddress")} value={pid} onChange={(e) => setPid(e.target.value)} options={properties.map((p) => ({ value: p.id, label: p.label }))} />
       )}
       <ActionForm key={pid} action={saveMyHomeAccess} onSuccess={() => router.refresh()} className="grid gap-4 sm:grid-cols-2">
-        <input type="hidden" name="propertyId" value={pid} />
+        <input type="hidden" hidden name="propertyId" value={pid} />
         {HOME_ACCESS_FIELDS.map((f) => (
           <Textarea
             key={f}

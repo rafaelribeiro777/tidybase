@@ -17,49 +17,53 @@ export function ShoppingList({ items }: { items: Item[] }) {
   return (
     <Card title={t("supplies.shoppingList")} actions={items.some((i) => i.purchased) ? <ActionButton action={clearPurchased} variant="ghost">{t("supplies.clearPurchased")}</ActionButton> : undefined}>
       {items.length === 0 && <p className="mb-3 text-sm text-gray-500">{t("supplies.listEmpty")}</p>}
-      <ul className="space-y-2">
+      <ul className="-mx-1 divide-y divide-gray-100">
         {items.map((i) => (
-          <li key={i.id} className="flex items-center gap-2 text-sm">
-            <ActionButton action={togglePurchased} fields={{ id: i.id }} variant="ghost" className={cn("!h-6 !w-6 !p-0 rounded border", i.purchased ? "border-emerald-500 bg-emerald-500 text-white hover:bg-emerald-600" : "border-gray-300")} icon={i.purchased ? <Check className="h-3.5 w-3.5" /> : null}>
+          <li key={i.id} className="flex items-start gap-2.5 px-1 py-2.5 text-sm">
+            <ActionButton action={togglePurchased} fields={{ id: i.id }} variant="ghost" className={cn("mt-0.5 !h-5 !w-5 shrink-0 !p-0 rounded border", i.purchased ? "border-emerald-500 bg-emerald-500 text-white hover:bg-emerald-600" : "border-gray-300")} icon={i.purchased ? <Check className="h-3.5 w-3.5" /> : null}>
               <span className="sr-only">{t("supplies.markPurchased")}</span>
             </ActionButton>
             <div className="min-w-0 flex-1">
-              <p className={cn("truncate", i.purchased && "text-gray-400 line-through")}>{i.name}</p>
-              {i.retailer && (
-                <p className="text-xs text-gray-500">
-                  {i.url ? (
-                    <a href={i.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                      {RETAILER_NAMES[i.retailer as Retailer] ?? i.retailer}
-                    </a>
-                  ) : (
-                    RETAILER_NAMES[i.retailer as Retailer] ?? i.retailer
-                  )}
-                  {i.priceCents != null && ` · ${fmt.money(i.priceCents)}`}
-                </p>
-              )}
+              <p className={cn("break-words font-medium leading-snug text-gray-900", i.purchased && "font-normal text-gray-400 line-through")}>{i.name}</p>
+              {/* Store, price and quantity share one line under the name so the name gets the full width. */}
+              <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-gray-500">
+                {i.retailer && (
+                  <span>
+                    {i.url ? (
+                      <a href={i.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                        {RETAILER_NAMES[i.retailer as Retailer] ?? i.retailer}
+                      </a>
+                    ) : (
+                      RETAILER_NAMES[i.retailer as Retailer] ?? i.retailer
+                    )}
+                    {i.priceCents != null && ` · ${fmt.money(i.priceCents)}`}
+                  </span>
+                )}
+                {!i.purchased && (
+                  <ActionForm action={updateListItem} silent className="ml-auto flex items-center gap-1">
+                    <input type="hidden" name="id" value={i.id} />
+                    <span aria-hidden>×</span>
+                    <input
+                      name="quantity"
+                      type="number"
+                      min={1}
+                      defaultValue={i.quantity}
+                      aria-label={t("pdf.qty")}
+                      onBlur={(e) => e.currentTarget.form?.requestSubmit()}
+                      className="w-11 rounded-md border border-gray-300 px-1 py-0.5 text-right text-sm tabular-nums text-gray-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+                    />
+                  </ActionForm>
+                )}
+              </div>
             </div>
-            {!i.purchased && (
-              <ActionForm action={updateListItem} silent>
-                <input type="hidden" name="id" value={i.id} />
-                <input
-                  name="quantity"
-                  type="number"
-                  min={1}
-                  defaultValue={i.quantity}
-                  aria-label={t("pdf.qty")}
-                  onBlur={(e) => e.currentTarget.form?.requestSubmit()}
-                  className="w-14 rounded-md border border-gray-300 px-2 py-1 text-right text-sm"
-                />
-              </ActionForm>
-            )}
-            <ActionButton action={removeListItem} fields={{ id: i.id }} variant="ghost" icon={<X className="h-3.5 w-3.5" />}>
+            <ActionButton action={removeListItem} fields={{ id: i.id }} variant="ghost" className="!px-1.5 text-gray-400 hover:text-red-600" icon={<X className="h-3.5 w-3.5" />}>
               <span className="sr-only">{t("common.delete")}</span>
             </ActionButton>
           </li>
         ))}
       </ul>
-      <ActionForm action={addToList} resetOnSuccess className="mt-3 flex gap-2">
-        <input name="name" placeholder={t("supplies.addItemPlaceholder")} aria-label={t("supplies.addItemPlaceholder")} className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm" />
+      <ActionForm action={addToList} resetOnSuccess className="mt-2 flex gap-2">
+        <input name="name" placeholder={t("supplies.addItemPlaceholder")} aria-label={t("supplies.addItemPlaceholder")} className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
         <button className={buttonClass("secondary", "sm")} aria-label={t("common.add")}>
           <Plus className="h-4 w-4" />
         </button>

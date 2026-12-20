@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Archive, ArchiveRestore, CalendarPlus, Check, FilePlus2, KeyRound, Mail, MapPinned, MessageCircle, Pencil, Phone, ReceiptText, UserCheck, UserX } from "lucide-react";
+import { Archive, ArchiveRestore, BadgeCheck, CalendarClock, CalendarPlus, Check, CheckCircle2, FilePlus2, KeyRound, Mail, MapPinned, MessageCircle, Pencil, Phone, ReceiptText, UserCheck, UserX } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireCtx } from "@/lib/context";
 import { geocodingAvailable } from "@/features/customers/geocode";
@@ -163,10 +163,10 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
       )}
 
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label={t("customers.outstanding")} value={fmt.money(outstanding)} tone={outstanding > 0 ? "warn" : "default"} />
-        <Stat label={t("customers.lifetimePaid")} value={fmt.money(lifetime)} />
-        <Stat label={t("customers.completedVisits")} value={completedCount} />
-        <Stat label={t("customers.nextVisit")} value={upcoming[0] ? fmt.dayMonth(upcoming[0].date) : "—"} hint={upcoming[0] ? fmt.time(upcoming[0].startTime) : undefined} />
+        <Stat label={t("customers.outstanding")} value={fmt.money(outstanding)} tone={outstanding > 0 ? "warn" : "default"} icon={ReceiptText} />
+        <Stat label={t("customers.lifetimePaid")} value={fmt.money(lifetime)} icon={BadgeCheck} />
+        <Stat label={t("customers.completedVisits")} value={completedCount} icon={CheckCircle2} />
+        <Stat label={t("customers.nextVisit")} value={upcoming[0] ? fmt.dayMonth(upcoming[0].date) : "—"} hint={upcoming[0] ? fmt.time(upcoming[0].startTime) : undefined} icon={CalendarClock} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">

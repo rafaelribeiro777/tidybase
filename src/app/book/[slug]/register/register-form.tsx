@@ -14,10 +14,10 @@ export function RegisterForm({ slug, locale, next, geocoding }: { slug: string; 
   const [showOptional, setShowOptional] = useState(false);
   return (
     <ActionForm action={registerCustomer} className="space-y-6">
-      <input type="hidden" name="slug" value={slug} />
-      <input type="hidden" name="next" value={next} />
+      <input type="hidden" hidden name="slug" value={slug} />
+      <input type="hidden" hidden name="next" value={next} />
       {/* Honeypot: hidden from people, filled by bots */}
-      <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" hidden aria-hidden />
 
       <section className="space-y-4">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">{t("portal.auth.aboutYou")}</h2>

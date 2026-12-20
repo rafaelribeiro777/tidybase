@@ -21,8 +21,8 @@ and a worker's own earnings and published pay statements. Admins (Owner/Manager)
 - `/schedule/[id]` — `src/app/(app)/schedule/[id]` — admins — `loadJob(ctx, id)`, then `HomeAccessCard`, `JobStopwatch admin`, `CrewPay` (rows computed in the page with `jobPay`), `JobChecklist`, `JobPhotos`.
 - `/schedule/[id]/edit` — `src/app/(app)/schedule/[id]/edit` — admins — uses `checklistTemplate` and `sameLabels` to show the visit's list (or the template) and an "outdated" badge.
 - `/work` — `src/app/work` — Supervisor, Employee — `listWorkerJobs(m, today - 7, today + 21)`: own jobs; address line, full address and stop number only for Supervisors.
-- `/work/jobs/[id]` — `src/app/work/jobs/[id]` — Supervisor, Employee (assigned jobs only) — `loadJob`: address card or `work.addressHidden`, home access, crew first names, own pay, `JobStopwatch` only when `caps.stopwatch`, checklist, photos.
-- `/work/pay` — `src/app/work/pay` — Supervisor, Employee — `listMyEarnings` (last 30 days) and `listMyStatements`.
+- `/work/jobs/[id]` — `src/app/work/jobs/[id]` — Supervisor, Employee (assigned jobs only) — `loadJob`: `JobStopwatch` first (only when `caps.stopwatch`), then address card or `work.addressHidden`, home access, job details with crew first names, own pay, checklist (progress bar, 44px rows), photos.
+- `/work/pay` — `src/app/work/pay` — Supervisor, Employee — `listMyEarnings` (last 30 days) and `listMyStatements`, shown as phone-friendly lists (no tables).
 - `/work/pay/[id]` — `src/app/work/pay/[id]` — Supervisor, Employee — `loadMyStatement` (own, PUBLISHED only).
 - `/work/messages` — `src/app/work/messages` — Supervisor, Employee — `jobScope` limits which job a message may reference.
 - `/api/photos/[id]` — `src/app/api/photos/[id]/route.ts` — staff with `checklistsPhotos` — serves a job photo after `assertJobAccess`.

@@ -117,14 +117,14 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
                   <tr>
                     <th className={th}>{t("appointments.date")}</th>
                     <th className={th}>{t("team.job")}</th>
-                    <th className={`${th} text-right`}>{t("team.hours")}</th>
+                    <th className={`${th} hidden text-right sm:table-cell`}>{t("team.hours")}</th>
                     <th className={`${th} text-right`}>{t("team.pay")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map((r) => (
                     <tr key={r.id} className="hover:bg-gray-50">
-                      <td className={td}>
+                      <td className={`${td} whitespace-nowrap`}>
                         <Link href={`/schedule/${r.id}`} className="hover:underline">
                           {fmt.date(r.date)}
                         </Link>
@@ -137,12 +137,14 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
                         </span>
                         <Badge tone={APPOINTMENT_TONES[r.status]}>{t(`status.appointment.${r.status}`)}</Badge>
                       </td>
-                      <td className={`${td} text-right tabular-nums`}>
+                      <td className={`${td} hidden text-right tabular-nums sm:table-cell`}>
                         {formatMinutes(r.pay.minutes)}
                         <span className="block text-[11px] text-gray-500">{r.worked ? t("team.timed") : t("team.scheduled")}</span>
                       </td>
                       <td className={`${td} text-right tabular-nums`}>
                         {fmt.money(r.pay.cents)}
+                        {/* Phones: the hours column is hidden, so the hours sit under the pay. */}
+                        <span className="block text-[11px] text-gray-500 sm:hidden">{formatMinutes(r.pay.minutes)}</span>
                         {r.payrollLines[0] && (
                           <Link href={`/team/payroll/${r.payrollLines[0].statementId}`} className="block text-[11px] text-brand-700 hover:underline">
                             {t("team.inPayroll")}

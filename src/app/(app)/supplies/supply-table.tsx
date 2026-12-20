@@ -41,7 +41,9 @@ export function SupplyTable({ rows }: { rows: ProductRow[] }) {
   const unitPriceLabel = (r: ProductRow) =>
     r.unitCents == null ? "—" : t("supplies.perUnit", { price: fmt.unitMoney(r.unitCents), unit: t(`supplies.units.${r.baseUnit}`) });
   const precise = unitPriceLabel;
-  const pkgUnit = (u: string | null) => (u && ["count", "rolls", "sheets", "pack"].includes(u) ? t(`supplies.unitsPlural.${u}`) : t(`supplies.units.${u}`));
+  // "1 item" but "3 items": only count-like units have a plural form.
+  const pkgUnit = (u: string | null, size?: number | null) =>
+    u && size !== 1 && ["count", "rolls", "sheets", "pack"].includes(u) ? t(`supplies.unitsPlural.${u}`) : t(`supplies.units.${u}`);
 
   if (!rows.length)
     return (
@@ -88,7 +90,7 @@ export function SupplyTable({ rows }: { rows: ProductRow[] }) {
                     <div className="flex justify-between gap-2"><dt className="text-gray-500">{t("supplies.price")}</dt><dd className="tabular-nums">{fmt.money(r.priceCents)}</dd></div>
                     <div className="flex justify-between gap-2"><dt className="text-gray-500">{t("supplies.shipping")}</dt><dd className="tabular-nums">{r.shippingCents == null ? t("supplies.unknown") : fmt.money(r.shippingCents)}</dd></div>
                     <div className={cn("flex justify-between gap-2", r.totalCents === lowestTotal && "font-semibold text-emerald-700")}><dt>{t("supplies.total")}</dt><dd className="tabular-nums">{fmt.money(r.totalCents)}</dd></div>
-                    <div className="flex justify-between gap-2"><dt className="text-gray-500">{t("supplies.package")}</dt><dd>{r.packageSize ? `${fmt.number(r.packageSize, 2)} ${pkgUnit(r.unit)}` : "—"}</dd></div>
+                    <div className="flex justify-between gap-2"><dt className="text-gray-500">{t("supplies.package")}</dt><dd>{r.packageSize ? `${fmt.number(r.packageSize, 2)} ${pkgUnit(r.unit, r.packageSize)}` : "—"}</dd></div>
                     <div className={cn("flex justify-between gap-2", sameFamily.length > 1 && r.unitCents === lowestUnit && "font-semibold text-emerald-700")}><dt>{t("supplies.unitPrice")}</dt><dd className="tabular-nums">{precise(r)}</dd></div>
                   </dl>
                 </div>
@@ -102,7 +104,7 @@ export function SupplyTable({ rows }: { rows: ProductRow[] }) {
       <Card padded={false}>
         <ul className="divide-y divide-gray-100">
           {rows.map((r) => (
-            <li key={r.id} className="flex flex-wrap items-start gap-3 px-4 py-3 sm:flex-nowrap">
+            <li key={r.id} className="flex flex-wrap items-start gap-3 px-4 py-3.5 transition-colors hover:bg-cream/60 sm:flex-nowrap">
               <input
                 type="checkbox"
                 aria-label={t("supplies.selectToCompare")}
@@ -125,7 +127,7 @@ export function SupplyTable({ rows }: { rows: ProductRow[] }) {
                   {r.source === "DEMO" && <Badge tone="ink">{t("supplies.demoPrice")}</Badge>}
                 </div>
                 <p className="text-xs text-gray-500">
-                  {[r.brand, t(`supplies.categories.${r.category}`), retailerName(r.retailer), r.packageSize ? `${fmt.number(r.packageSize, 2)} ${pkgUnit(r.unit)}` : null].filter(Boolean).join(" · ")}
+                  {[r.brand, t(`supplies.categories.${r.category}`), retailerName(r.retailer), r.packageSize ? `${fmt.number(r.packageSize, 2)} ${pkgUnit(r.unit, r.packageSize)}` : null].filter(Boolean).join(" · ")}
                 </p>
                 <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-gray-500">
                   {r.availability && r.availability !== "UNKNOWN" && <span className={r.availability === "IN_STOCK" ? "text-emerald-700" : "text-red-600"}>{t(`supplies.availability.${r.availability}`)}</span>}
@@ -147,7 +149,7 @@ export function SupplyTable({ rows }: { rows: ProductRow[] }) {
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-1">
-                <ActionButton action={toggleFavorite} fields={{ id: r.id }} variant="ghost" icon={<Star className={cn("h-4 w-4", r.favorite && "fill-orange-400 text-orange-500")} />}>
+                <ActionButton action={toggleFavorite} fields={{ id: r.id }} variant="ghost" icon={<Star className={cn("h-4 w-4", r.favorite && "fill-brand-500 text-brand-600")} />}>
                   <span className="sr-only">{t("supplies.save")}</span>
                 </ActionButton>
                 <ActionButton action={addToList} fields={{ productId: r.id }} variant="ghost" icon={<ShoppingCart className="h-4 w-4" />}>

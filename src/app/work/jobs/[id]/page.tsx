@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation";
-import { ExternalLink, MapPin, MessageSquare } from "lucide-react";
+import { ExternalLink, EyeOff, MapPin, MessageSquare, Navigation } from "lucide-react";
 import { requireWorker } from "@/lib/context";
 import { endTime } from "@/lib/dates";
 import { formatMinutes } from "@/features/team/payroll";
 import { mapsLink } from "@/features/customers/geocode";
 import { APPOINTMENT_TONES } from "@/lib/status";
 import { loadJob } from "@/features/jobs/job-access";
-import { Badge, Card, DL, LinkButton, PageHeader } from "@/components/ui";
+import { Badge, Card, DL, LinkButton, PageHeader, buttonClass } from "@/components/ui";
 import { JobChecklist, JobPhotos, JobStopwatch } from "@/features/jobs/job-ops";
 import { HomeAccessCard } from "@/features/customers/home-access-card";
 
@@ -22,6 +22,8 @@ export default async function WorkJobPage({ params }: { params: Promise<{ id: st
   // loadJob only matches jobs this worker is assigned to, and only selects the fields their role may see.
   const job = await loadJob(m, id);
   if (!job) notFound();
+  // Cancelled or skipped visits are not worked or paid: no stopwatch (unless time was recorded) and no pay estimate.
+  const called = job.status === "CANCELLED" || job.status === "SKIPPED";
   return (
     <div className="space-y-6">
       <PageHeader
@@ -40,20 +42,29 @@ export default async function WorkJobPage({ params }: { params: Promise<{ id: st
         }
       />
 
+      {/* The stopwatch is the first thing a Supervisor needs on site, so it sits right under the header. */}
+      {job.caps.stopwatch && !(called && job.timeEntries.length === 0) && <JobStopwatch job={job} />}
+
       {job.address ? (
         <Card title={t("properties.serviceAddress")}>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <p className="text-base font-medium text-gray-900">
-              {job.address.street}
-              {job.address.unit ? `, ${job.address.unit}` : ""}, {job.address.city}, {job.address.state} {job.address.zip}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="flex min-w-0 items-start gap-2 text-base font-medium text-gray-900">
+              <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" aria-hidden />
+              <span className="[overflow-wrap:anywhere]">
+                {job.address.street}
+                {job.address.unit ? `, ${job.address.unit}` : ""}, {job.address.city}, {job.address.state} {job.address.zip}
+              </span>
             </p>
-            <a href={mapsLink(job.address)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-brand-700 hover:underline">
-              <MapPin className="h-4 w-4" /> {t("appointments.openMap")} <ExternalLink className="h-3 w-3" />
+            <a href={mapsLink(job.address)} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "md", "w-full sm:w-auto")}>
+              <Navigation className="h-4 w-4" aria-hidden /> {t("appointments.openMap")} <ExternalLink className="h-3.5 w-3.5 text-gray-400" aria-hidden />
             </a>
           </div>
         </Card>
       ) : (
-        <p className="rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-gray-600">{t("work.addressHidden")}</p>
+        <p className="flex items-center gap-3 rounded-2xl border border-gray-200/80 bg-white px-5 py-4 text-sm text-gray-600 shadow-soft">
+          <EyeOff className="h-5 w-5 shrink-0 text-gray-400" aria-hidden />
+          {t("work.addressHidden")}
+        </p>
       )}
 
       <HomeAccessCard data={job.homeAccess} hidden={job.homeAccessHidden} t={t} />
@@ -79,7 +90,7 @@ export default async function WorkJobPage({ params }: { params: Promise<{ id: st
                 value: (
                   <span className="flex flex-wrap gap-1">
                     {job.crew.map((c) => (
-                      <span key={c.cleanerId} className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs">
+                      <span key={c.cleanerId} className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-800">
                         <span className="h-2 w-2 rounded-full" style={{ backgroundColor: c.color }} />
                         {c.isMe ? t("work.you") : c.name}
                         {c.position === "SUPERVISOR" && <span className="text-gray-500">· {t("roles.SUPERVISOR")}</span>}
@@ -92,9 +103,9 @@ export default async function WorkJobPage({ params }: { params: Promise<{ id: st
           />
         </Card>
         <Card title={t("work.myPay")}>
-          {job.myPay ? (
+          {job.myPay && !called ? (
             <>
-              <p className="text-2xl font-semibold tabular-nums text-gray-900">{fmt.money(job.myPay.cents)}</p>
+              <p className="text-3xl font-semibold tracking-tight tabular-nums text-gray-900">{fmt.money(job.myPay.cents)}</p>
               <p className="text-xs text-gray-500">
                 {formatMinutes(job.myPay.minutes)} h · {t(`jobs.basis.${job.myPay.basis}`)}
               </p>
@@ -106,7 +117,6 @@ export default async function WorkJobPage({ params }: { params: Promise<{ id: st
         </Card>
       </div>
 
-      {job.caps.stopwatch && <JobStopwatch job={job} />}
       <JobChecklist job={job} />
       <JobPhotos job={job} />
     </div>

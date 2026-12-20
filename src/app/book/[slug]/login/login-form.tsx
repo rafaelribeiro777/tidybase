@@ -11,8 +11,8 @@ export function CustomerLoginForm({ slug, next, demo, canReset }: { slug: string
   return (
     <div className="space-y-5">
       <ActionForm action={loginCustomer} className="space-y-4">
-        <input type="hidden" name="slug" value={slug} />
-        <input type="hidden" name="next" value={next} />
+        <input type="hidden" hidden name="slug" value={slug} />
+        <input type="hidden" hidden name="next" value={next} />
         <Input name="login" label={t("portal.auth.phoneOrEmail")} autoComplete="username" required />
         <Input name="password" type="password" label={t("auth.password")} autoComplete="current-password" required />
         {canReset && (

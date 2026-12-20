@@ -20,6 +20,7 @@ portal from `/customers/[id]`, `/schedule/[id]`, `/invoices/[id]` and `/settings
 | `portal-files.ts` | server-only data access/logic | `photoResponse(key)` streams a stored photo (`Cache-Control: private, max-age=3600`, `X-Content-Type-Options: nosniff`); `forbidden()` (403). No authorization inside. |
 | `photo-picker.tsx` | client component ("use client") | `PhotoPicker`: one image input with preview; replaces the chosen file with a downscaled JPEG (`downscaleImage(file, 800)`; small JPEG/PNG/WebP files are kept as they are) via `DataTransfer` before upload. |
 | `image-utils.ts` | client component ("use client") | Browser-only helper (not a component): `downscaleImage(file, maxDim = 1600, quality = 0.82)`; returns the original file on failure or when already small. |
+| `info-row.tsx` | presentational (server or client) | `InfoRow`: one labelled fact with a lucide icon (service, frequency, address, notes) inside a `<dl>`; used by the visit cards on `/portal` and `/portal/schedule/[id]`. |
 
 ## Screens (routes)
 

@@ -97,7 +97,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
             {t("invoices.markSent")}
           </ActionButton>
         )}
-        {editable && balance > 0 && <PaymentForm invoiceId={inv.id} balanceCents={balance} today={today} />}
+        {editable && balance > 0 && <PaymentForm invoiceId={inv.id} balanceCents={balance} today={today} primary={inv.status !== "DRAFT"} />}
         {editable && inv.paidCents === 0 && (
           <ActionButton action={cancelInvoice} fields={{ id: inv.id }} variant="danger" icon={<Ban className="h-4 w-4" />} confirm={t("invoices.cancelConfirm")}>
             {t("invoices.cancel")}
@@ -121,7 +121,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                   <p className="text-gray-500">{[company.phone, company.email].filter(Boolean).join(" · ")}</p>
                 </div>
               </div>
-              <div className="text-right text-sm">
+              <div className="text-sm sm:text-right">
                 <p className="text-xl font-semibold uppercase tracking-wide text-brand-700">{t("pdf.invoice")}</p>
                 <p className="font-medium">#{inv.number}</p>
                 <p className="text-gray-500">

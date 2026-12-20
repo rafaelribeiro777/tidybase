@@ -40,7 +40,7 @@ export function AppointmentCard({ a, t, fmt, compact }: { a: ApptView; t: T; fmt
     <Link
       href={`/schedule/${a.id}`}
       className={cn(
-        "block rounded-lg border bg-white px-3 py-2 text-left shadow-sm transition hover:border-brand-500 hover:shadow",
+        "block rounded-lg border bg-white px-3 py-2 text-left shadow-soft transition hover:border-brand-500 hover:shadow-lift",
         muted ? "border-gray-200 opacity-60" : "border-gray-200",
         a.status === "COMPLETED" && "border-l-4 border-l-emerald-500",
         a.status === "IN_PROGRESS" && "border-l-4 border-l-orange-600",
@@ -52,7 +52,19 @@ export function AppointmentCard({ a, t, fmt, compact }: { a: ApptView; t: T; fmt
           {fmt.time(a.startTime)}
           {!compact && ` – ${fmt.time(endTime(a.startTime, a.durationMin))}`}
         </p>
-        {a.seriesId && <Repeat className="h-3 w-3 text-gray-400" aria-label={t("appointments.recurring")} />}
+        <span className="flex items-center gap-1">
+          {compact &&
+            (a.cleaners.length ? (
+              <span className="flex -space-x-0.5" title={a.cleaners.map(({ cleaner }) => cleaner.name).join(", ")}>
+                {a.cleaners.map(({ cleaner }) => (
+                  <span key={cleaner.id} className="h-2 w-2 rounded-full ring-1 ring-white" style={{ backgroundColor: cleaner.color }} />
+                ))}
+              </span>
+            ) : (
+              <span className="h-2 w-2 rounded-full border border-orange-600" title={t("appointments.unassigned")} />
+            ))}
+          {a.seriesId && <Repeat className="h-3 w-3 text-gray-400" aria-label={t("appointments.recurring")} />}
+        </span>
       </div>
       <p className={cn("truncate text-sm font-medium text-gray-900", muted && "line-through")}>{a.customer.name}</p>
       <p className="truncate text-xs text-gray-500">

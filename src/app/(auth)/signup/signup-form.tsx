@@ -12,7 +12,7 @@ export function SignupForm() {
       <Input name="businessName" label={t("auth.businessName")} autoComplete="organization" required />
       <Input name="email" type="email" label={t("auth.email")} autoComplete="email" required />
       <Input name="password" type="password" label={t("auth.password")} hint={t("auth.passwordHint")} autoComplete="new-password" required />
-      <SubmitButton className="w-full">{t("auth.createAccount")}</SubmitButton>
+      <SubmitButton size="lg" className="w-full">{t("auth.createAccount")}</SubmitButton>
     </ActionForm>
   );
 }

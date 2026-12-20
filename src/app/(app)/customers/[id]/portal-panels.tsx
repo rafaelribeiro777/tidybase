@@ -13,7 +13,7 @@ export function SupervisorSelect({ customerId, current, supervisors }: { custome
   const t = useT();
   const router = useRouter();
   return (
-    <ActionForm action={setCustomerSupervisor} onSuccess={() => router.refresh()} className="flex flex-wrap items-end gap-2">
+    <ActionForm action={setCustomerSupervisor} onSuccess={() => router.refresh()} className="space-y-2">
       <input type="hidden" name="customerId" value={customerId} />
       <Select
         name="supervisorId"
@@ -22,11 +22,12 @@ export function SupervisorSelect({ customerId, current, supervisors }: { custome
         defaultValue={current ?? ""}
         placeholder={t("cadmin.supervisor.auto")}
         options={supervisors.map((s) => ({ value: s.id, label: s.name }))}
-        wrapperClass="min-w-[12rem] flex-1"
       />
-      <SubmitButton size="sm" variant="secondary">
-        {t("common.save")}
-      </SubmitButton>
+      <div className="flex justify-end">
+        <SubmitButton size="sm" variant="secondary">
+          {t("common.save")}
+        </SubmitButton>
+      </div>
     </ActionForm>
   );
 }

@@ -75,9 +75,9 @@ export function RouteBoard({
   };
 
   const JobCard = ({ j, stop }: { j: RouteBoardJob; stop?: number }) => (
-    <div className={cn("rounded-lg border bg-white p-3", changed.includes(j.id) ? "border-brand-500 ring-1 ring-brand-500/30" : "border-gray-200")}>
+    <div className={cn("rounded-xl border bg-white p-3 shadow-soft", changed.includes(j.id) ? "border-brand-500 ring-1 ring-brand-500/30" : "border-gray-200")}>
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 text-sm font-medium text-gray-900">
             {stop != null && <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gray-900 px-1.5 text-[11px] font-semibold text-white">{stop}</span>}
             <span className="tabular-nums">
@@ -87,13 +87,13 @@ export function RouteBoard({
           <Link href={`/schedule/${j.id}`} className="mt-0.5 block truncate text-sm text-gray-900 hover:underline">
             {j.customerName}
           </Link>
-          <p className="flex items-center gap-1 truncate text-xs text-gray-500">
+          <p className="flex min-w-0 items-center gap-1 text-xs text-gray-500">
             {(j.lat == null || j.lng == null) && <MapPinOff className="h-3 w-3 shrink-0 text-orange-600" aria-label={t("routes.noLocation")} />}
-            {j.address}
+            <span className="truncate">{j.address}</span>
           </p>
           {j.employees.length > 0 && <p className="text-xs text-gray-500">{t("routes.crew", { names: j.employees.join(", ") })}</p>}
         </div>
-        <Badge tone={APPOINTMENT_TONES[j.status]}>{t(`status.appointment.${j.status}`)}</Badge>
+        <Badge tone={APPOINTMENT_TONES[j.status]} className="shrink-0 whitespace-nowrap">{t(`status.appointment.${j.status}`)}</Badge>
       </div>
       <label className="mt-2 flex items-center gap-2 text-xs text-gray-600">
         <span className="shrink-0">{t("routes.route")}</span>
@@ -120,14 +120,14 @@ export function RouteBoard({
       {/* Day navigation + actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Link href={nav(today)} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
+          <Link href={nav(today)} className="flex h-9 items-center rounded-lg border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 shadow-soft hover:bg-gray-50">
             {t("schedule.today")}
           </Link>
-          <div className="flex rounded-lg border border-gray-300 bg-white">
-            <Link href={nav(addDays(date, -1))} className="px-2 py-1.5 text-gray-600 hover:bg-gray-50" aria-label={t("schedule.previous")}>
+          <div className="flex h-9 shrink-0 overflow-hidden rounded-lg border border-gray-300 bg-white shadow-soft">
+            <Link href={nav(addDays(date, -1))} className="flex items-center px-2.5 text-gray-600 hover:bg-gray-50" aria-label={t("schedule.previous")}>
               <ChevronLeft className="h-4 w-4" />
             </Link>
-            <Link href={nav(addDays(date, 1))} className="border-l border-gray-300 px-2 py-1.5 text-gray-600 hover:bg-gray-50" aria-label={t("schedule.next")}>
+            <Link href={nav(addDays(date, 1))} className="flex items-center border-l border-gray-300 px-2.5 text-gray-600 hover:bg-gray-50" aria-label={t("schedule.next")}>
               <ChevronRight className="h-4 w-4" />
             </Link>
           </div>
@@ -201,7 +201,7 @@ export function RouteBoard({
           <EmptyState title={t("routes.noJobs")} />
         </Card>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3 [&>*]:min-w-0">
           {unassigned.length > 0 && (
             <Card title={<span className="flex items-center gap-2 text-orange-800"><AlertTriangle className="h-4 w-4" /> {t("routes.unassigned", { count: unassigned.length })}</span>}>
               <div className="space-y-2">

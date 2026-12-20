@@ -32,28 +32,34 @@ export default async function WorkHome() {
 
   const JobRow = ({ j }: { j: (typeof jobs)[number] }) => {
     const done = j.status === "COMPLETED";
+    const badge = <Badge tone={APPOINTMENT_TONES[j.status]}>{t(`status.appointment.${j.status}`)}</Badge>;
     return (
-      <Link href={`/work/jobs/${j.id}`} className={cn("flex items-center gap-3 px-4 py-3 hover:bg-gray-50", done && "bg-emerald-50/40")}>
-        <div className="w-20 shrink-0 text-sm tabular-nums">
-          <p className={cn("font-medium", done ? "text-gray-500" : "text-gray-900")}>{fmt.time(j.startTime)}</p>
+      <Link
+        href={`/work/jobs/${j.id}`}
+        className={cn("flex min-h-[4.5rem] items-center gap-3 px-4 py-3 transition-colors hover:bg-gray-50 active:bg-gray-100", done && "bg-emerald-50/40")}
+      >
+        <div className={cn("w-[4.75rem] shrink-0 border-r pr-3 tabular-nums", done ? "border-emerald-200" : j.status === "IN_PROGRESS" ? "border-orange-300" : "border-brand-300")}>
+          <p className={cn("text-sm font-semibold", done ? "text-gray-500" : "text-gray-900")}>{fmt.time(j.startTime)}</p>
           <p className="text-xs text-gray-500">{fmt.time(endTime(j.startTime, j.durationMin))}</p>
         </div>
         <div className="min-w-0 flex-1">
-          <p className={cn("flex items-center gap-1.5 truncate text-sm font-medium", done ? "text-gray-500" : "text-gray-900")}>
+          <p className={cn("flex items-center gap-1.5 text-sm font-medium", done ? "text-gray-500" : "text-gray-900")}>
             {done && <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden />}
             {j.routeOrder != null && (
-              <span className="shrink-0 rounded-full bg-gray-900 px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white">{t("work.stop", { n: j.routeOrder })}</span>
+              <span className="shrink-0 rounded-full bg-ink px-1.5 py-0.5 text-[11px] font-semibold leading-none text-brand-100">{t("work.stop", { n: j.routeOrder })}</span>
             )}
             <span className="truncate">{j.serviceName ?? t("invoices.cleaningService")}</span>
           </p>
           {j.addressLine && (
-            <p className="flex items-center gap-1 truncate text-xs text-gray-500">
-              <MapPin className="h-3 w-3 shrink-0" /> {j.addressLine}
+            <p className="mt-0.5 flex items-center gap-1 text-xs text-gray-500">
+              <MapPin className="h-3 w-3 shrink-0" aria-hidden /> <span className="truncate">{j.addressLine}</span>
             </p>
           )}
+          {/* Phones: the status sits under the title so the title and address get the full width. */}
+          <div className="mt-1.5 sm:hidden">{badge}</div>
         </div>
-        <Badge tone={APPOINTMENT_TONES[j.status]}>{t(`status.appointment.${j.status}`)}</Badge>
-        <ChevronRight className="h-4 w-4 text-gray-400" />
+        <div className="hidden shrink-0 sm:block">{badge}</div>
+        <ChevronRight className="h-4 w-4 shrink-0 text-gray-400" aria-hidden />
       </Link>
     );
   };
@@ -96,7 +102,10 @@ export default async function WorkHome() {
       ) : (
         [...byDate.entries()].map(([date, list]) => (
           <section key={date}>
-            <h2 className="mb-2 text-sm font-semibold text-gray-700 first-letter:uppercase">{date === today ? `${t("schedule.today")} · ${fmt.date(date, "full")}` : fmt.date(date, "full")}</h2>
+            <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-700">
+              {date === today && <span className="rounded-full bg-ink px-2 py-0.5 text-xs font-semibold text-brand-100">{t("schedule.today")}</span>}
+              <span className="inline-block first-letter:uppercase">{fmt.date(date, "full")}</span>
+            </h2>
             <Card padded={false}>
               <ul className="divide-y divide-gray-100">
                 {list.map((j) => (

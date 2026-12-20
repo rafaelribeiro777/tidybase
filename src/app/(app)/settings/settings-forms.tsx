@@ -44,7 +44,7 @@ export function BusinessForm({ company }: { company: Company }) {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={`/api/files/${company.logoPath}`} alt="" className="h-14 w-14 rounded-lg border border-gray-200 object-contain" />
               )}
-              <Input name="logo" type="file" accept="image/png,image/jpeg" hint={t("settings.logoHint")} wrapperClass="flex-1" />
+              <Input name="logo" type="file" accept="image/png,image/jpeg" hint={t("settings.logoHint")} wrapperClass="flex-1" className="cursor-pointer text-gray-600 file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-ink file:px-3 file:py-1 file:text-sm file:font-medium file:text-cream hover:file:bg-gray-800" />
               {company.logoPath && (
                 <Checkbox name="removeLogoCheck" label={t("settings.removeLogo")} checked={removeLogo} onChange={(e) => setRemoveLogo(e.target.checked)} />
               )}
@@ -85,8 +85,8 @@ function ServiceTypeRow({ s, onDone }: { s?: ServiceType; onDone?: () => void })
   return (
     <ActionForm action={saveServiceType} onSuccess={onDone} className="rounded-lg border border-gray-200 p-4">
       {s && <input type="hidden" name="id" value={s.id} />}
-      <div className="grid gap-3 sm:grid-cols-4">
-        <Input name="name" label={t("settings.serviceName")} defaultValue={s?.name} required wrapperClass="sm:col-span-2" />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Input name="name" label={t("settings.serviceName")} defaultValue={s?.name} required wrapperClass="col-span-2" />
         <Input name="basePrice" label={t("settings.basePrice")} inputMode="decimal" defaultValue={centsToInput(s?.basePriceCents)} />
         <Input name="defaultDurationMin" type="number" min={15} step={15} label={t("settings.durationMin")} defaultValue={s?.defaultDurationMin ?? 120} />
         <Input name="perBedroom" label={t("settings.perBedroom")} inputMode="decimal" defaultValue={centsToInput(s?.perBedroomCents)} />
@@ -145,11 +145,12 @@ export function PricingForms({ serviceTypes, addOns, discounts }: { serviceTypes
       <Card title={t("settings.addOns")}>
         <p className="mb-4 text-sm text-gray-500">{t("settings.addOnsHint")}</p>
         <div className="space-y-2">
-          {addOns.map((a) => (
+          {addOns.map((a, i) => (
             <ActionForm key={a.id} action={saveAddOn} className="flex flex-wrap items-end gap-2">
               <input type="hidden" name="id" value={a.id} />
-              <Input name="name" label={t("settings.addOnName")} defaultValue={a.name} wrapperClass="flex-1 min-w-[10rem]" />
-              <Input name="price" label={t("supplies.price")} inputMode="decimal" defaultValue={centsToInput(a.priceCents)} wrapperClass="w-32" />
+              {/* Column labels are shown once, above the first row; the other rows keep them for screen readers. */}
+              <Input name="name" label={i === 0 ? t("settings.addOnName") : undefined} aria-label={t("settings.addOnName")} defaultValue={a.name} wrapperClass="flex-1 min-w-[10rem]" />
+              <Input name="price" label={i === 0 ? t("supplies.price") : undefined} aria-label={t("supplies.price")} inputMode="decimal" defaultValue={centsToInput(a.priceCents)} wrapperClass="w-32" />
               <SubmitButton size="sm" variant="secondary" icon={saveIcon}>
                 {t("common.save")}
               </SubmitButton>
@@ -201,12 +202,13 @@ export function SchedulingForm({ company, hours, builtInChecklist }: { company: 
         <p className="mb-4 text-sm text-gray-500">{t("settings.workingHoursHint")}</p>
         <div className="space-y-2">
           {WEEKDAY_KEYS.map((d) => (
-            <div key={d} className="grid grid-cols-12 items-end gap-3">
+            // Times of a closed day are dimmed (CSS only: the row "has" a checked box when the day is open).
+            <div key={d} className="group grid grid-cols-12 items-center gap-3">
               <div className="col-span-12 sm:col-span-4">
                 <Checkbox name={`open_${d}`} label={t(`weekdays.${d}`)} defaultChecked={!!hours[d]} />
               </div>
-              <Input name={`from_${d}`} type="time" defaultValue={hours[d]?.[0] ?? "08:00"} aria-label={t("settings.opens")} wrapperClass="col-span-6 sm:col-span-4" />
-              <Input name={`to_${d}`} type="time" defaultValue={hours[d]?.[1] ?? "17:00"} aria-label={t("settings.closes")} wrapperClass="col-span-6 sm:col-span-4" />
+              <Input name={`from_${d}`} type="time" defaultValue={hours[d]?.[0] ?? "08:00"} aria-label={t("settings.opens")} wrapperClass="col-span-6 opacity-40 transition-opacity group-has-[:checked]:opacity-100 sm:col-span-4" />
+              <Input name={`to_${d}`} type="time" defaultValue={hours[d]?.[1] ?? "17:00"} aria-label={t("settings.closes")} wrapperClass="col-span-6 opacity-40 transition-opacity group-has-[:checked]:opacity-100 sm:col-span-4" />
             </div>
           ))}
         </div>

@@ -65,15 +65,15 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
       />
       <form className="mb-4 flex flex-wrap items-center gap-2" action="/customers">
         <div className="relative min-w-[14rem] flex-1">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+          <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-gray-400" />
           <input
             name="q"
             defaultValue={q}
             placeholder={t("customers.searchPlaceholder")}
-            className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm shadow-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+            className="h-10 w-full rounded-lg border border-gray-300 bg-white pl-9 pr-3 text-sm shadow-soft focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
           />
         </div>
-        <select name="service" defaultValue={serviceTypeId} className="rounded-lg border border-gray-300 bg-white py-2 pl-3 pr-8 text-sm" aria-label={t("appointments.service")}>
+        <select name="service" defaultValue={serviceTypeId} className="h-10 min-w-0 flex-1 rounded-lg border border-gray-300 bg-white pl-3 pr-8 text-sm shadow-soft sm:flex-none" aria-label={t("appointments.service")}>
           <option value="">{t("customers.allServices")}</option>
           {serviceTypes.map((s) => (
             <option key={s.id} value={s.id}>
@@ -81,11 +81,11 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
             </option>
           ))}
         </select>
-        <select name="show" defaultValue={archived ? "archived" : ""} className="rounded-lg border border-gray-300 bg-white py-2 pl-3 pr-8 text-sm" aria-label={t("customers.status")}>
+        <select name="show" defaultValue={archived ? "archived" : ""} className="h-10 min-w-0 flex-1 rounded-lg border border-gray-300 bg-white pl-3 pr-8 text-sm shadow-soft sm:flex-none" aria-label={t("customers.status")}>
           <option value="">{t("customers.active")}</option>
           <option value="archived">{t("customers.archivedList")}</option>
         </select>
-        <button className="h-9 rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 hover:bg-gray-50">{t("common.search")}</button>
+        <button className="h-10 rounded-lg bg-ink px-4 text-sm font-medium text-white shadow-soft hover:bg-gray-800">{t("common.search")}</button>
       </form>
 
       <Card padded={false}>
@@ -117,24 +117,29 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
               {customers.map((c) => (
                 <tr key={c.id} className="hover:bg-gray-50">
                   <td className={td}>
-                    <Link href={`/customers/${c.id}`} className="font-medium text-gray-900 hover:underline">
-                      {c.name}
-                    </Link>
-                    <p className="text-xs text-gray-500">
-                      {[c.phone, c.email].filter(Boolean).join(" · ") || "—"}
-                      {c.locale !== ctx.locale && <span className="ml-1">· {LOCALE_NAMES[toLocale(c.locale)]}</span>}
-                    </p>
+                    <div className="flex items-center gap-3">
+                      <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-sm font-semibold text-brand-800 sm:flex" aria-hidden>
+                        {c.name.charAt(0).toUpperCase()}
+                      </span>
+                      <div className="min-w-0">
+                        <Link href={`/customers/${c.id}`} className="font-medium text-gray-900 hover:text-brand-700 hover:underline">
+                          {c.name}
+                        </Link>
+                        <p className="text-xs text-gray-500">
+                          {[c.phone, c.email].filter(Boolean).join(" · ") || "—"}
+                          {c.locale !== ctx.locale && <span className="ml-1">· {LOCALE_NAMES[toLocale(c.locale)]}</span>}
+                        </p>
+                      </div>
+                    </div>
                   </td>
                   <td className={`${td} hidden text-gray-600 md:table-cell`}>{c.properties[0] ? formatAddress(c.properties[0]) : "—"}</td>
                   <td className={`${td} hidden lg:table-cell`}>
-                    <span className="text-gray-700">{c.serviceType?.name ?? "—"}</span>
-                    {c.series.length > 0 && (
-                      <Badge tone="ink" className="ml-2">
-                        {t("appointments.recurring")}
-                      </Badge>
-                    )}
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="text-gray-700">{c.serviceType?.name ?? "—"}</span>
+                      {c.series.length > 0 && <Badge tone="ink">{t("appointments.recurring")}</Badge>}
+                    </span>
                   </td>
-                  <td className={`${td} hidden text-gray-600 sm:table-cell`}>{nextVisit.get(c.id) ? fmt.date(nextVisit.get(c.id)!) : "—"}</td>
+                  <td className={`${td} hidden whitespace-nowrap text-gray-600 sm:table-cell`}>{nextVisit.get(c.id) ? fmt.date(nextVisit.get(c.id)!) : "—"}</td>
                   <td className={`${td} text-right tabular-nums`}>
                     {balance.get(c.id) ? <span className="font-medium text-orange-700">{fmt.money(balance.get(c.id))}</span> : <span className="text-gray-400">—</span>}
                   </td>

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Clock, MapPin, Repeat, Sparkles, StickyNote } from "lucide-react";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireCustomer } from "@/features/portal/customer-auth";
@@ -6,7 +6,9 @@ import { endTime } from "@/lib/dates";
 import { formatAddress } from "@/features/customers/geocode";
 import { APPOINTMENT_TONES, describeRecurrence } from "@/lib/status";
 import { loadMyAppointment } from "@/features/portal/portal-data";
-import { Badge, Card, DL, Notice } from "@/components/ui";
+import { Badge, Card, Notice, PageHeader } from "@/components/ui";
+import { Honeycomb } from "@/components/logo";
+import { InfoRow } from "@/features/portal/info-row";
 import { ChangeRequest } from "./change-request";
 
 export async function generateMetadata() {
@@ -30,27 +32,26 @@ export default async function MyVisitPage({ params }: { params: Promise<{ id: st
   const changeable = a.status === "SCHEDULED" && a.date >= c.today && !pending;
   return (
     <div className="space-y-6">
-      <div>
-        <Link href="/portal/schedule" className="text-sm text-gray-500 hover:text-gray-800">
-          ← {t("portal.nav.schedule")}
-        </Link>
-        <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900 first-letter:uppercase">{fmt.date(a.date, "full")}</h1>
-          <Badge tone={APPOINTMENT_TONES[a.status]}>{t(`portal.visitStatus.${a.status}`)}</Badge>
+      <PageHeader title={t("portal.visit.title")} back={{ href: "/portal/schedule", label: t("portal.nav.schedule") }} />
+      <Card className="-mt-2 overflow-hidden" padded={false}>
+        <div className="relative overflow-hidden bg-ink px-5 py-5 text-white sm:px-6">
+          <Honeycomb className="-right-10 -top-16 h-48 opacity-20" />
+          <p className="relative text-xl font-semibold leading-snug first-letter:uppercase sm:text-2xl">{fmt.date(a.date, "full")}</p>
+          <p className="relative mt-0.5 flex items-center gap-1.5 text-white/75">
+            <Clock className="h-4 w-4" aria-hidden />
+            {fmt.time(a.startTime)} – {fmt.time(endTime(a.startTime, a.durationMin))}
+          </p>
         </div>
-        <p className="mt-1 text-gray-600">
-          {fmt.time(a.startTime)} – {fmt.time(endTime(a.startTime, a.durationMin))}
-        </p>
-      </div>
-      <Card>
-        <DL
-          items={[
-            { label: t("portal.schedule.service"), value: a.serviceType?.name ?? t("invoices.cleaningService") },
-            { label: t("portal.schedule.frequency"), value: a.series ? describeRecurrence(t, a.series) : t("frequency.ONE_TIME") },
-            { label: t("portal.schedule.address"), value: formatAddress(a.property) },
-            { label: t("portal.schedule.instructions"), value: a.instructions },
-          ]}
-        />
+        <dl className="grid gap-4 px-5 py-5 text-sm sm:grid-cols-2 sm:px-6">
+          <div className="flex flex-wrap gap-2 sm:col-span-2">
+            <Badge tone={APPOINTMENT_TONES[a.status]}>{t(`portal.visitStatus.${a.status}`)}</Badge>
+            {pending && <Badge tone="orange">{t("portal.schedule.changeRequested")}</Badge>}
+          </div>
+          <InfoRow icon={Sparkles} label={t("portal.schedule.service")} value={a.serviceType?.name ?? t("invoices.cleaningService")} />
+          <InfoRow icon={Repeat} label={t("portal.schedule.frequency")} value={a.series ? describeRecurrence(t, a.series) : t("frequency.ONE_TIME")} />
+          <InfoRow icon={MapPin} label={t("portal.schedule.address")} value={formatAddress(a.property)} className="sm:col-span-2" />
+          {a.instructions && <InfoRow icon={StickyNote} label={t("portal.schedule.instructions")} value={a.instructions} className="sm:col-span-2" />}
+        </dl>
       </Card>
       {requests.map((r) => (
         <Notice key={r.id} tone={r.status === "PENDING" ? "warn" : r.status === "DONE" ? "success" : "info"}>

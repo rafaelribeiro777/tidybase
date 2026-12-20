@@ -100,7 +100,13 @@
     "forbidden": "No tienes permiso para hacer eso.",
     "noWorkerProfile": "Tu cuenta todavía no está vinculada a un perfil del equipo. Comunícate con tu gerente.",
     "choosePassword": "Elige tu propia contraseña",
-    "choosePasswordHint": "Tu cuenta en {company} se creó con una contraseña temporal. Escríbela abajo y elige una nueva."
+    "choosePasswordHint": "Tu cuenta en {company} se creó con una contraseña temporal. Escríbela abajo y elige una nueva.",
+    "heroTitle": "La forma tranquila de llevar tu empresa de limpieza",
+    "heroText": "Agenda, equipo, presupuestos y facturas en un solo lugar, en inglés, español y portugués.",
+    "heroPoint1": "Agenda limpiezas y planifica las rutas de cada día",
+    "heroPoint2": "Dale a tu equipo una app sencilla para cada trabajo",
+    "heroPoint3": "Tus clientes piden presupuestos y siguen sus limpiezas",
+    "orDemo": "o explora la demo"
   },
   "demo": {
     "banner": "Estás en el espacio de demostración. Todo aquí son datos de ejemplo y está separado de los negocios reales.",
@@ -208,7 +214,11 @@
     "frequency": "Frecuencia",
     "every": "Cada",
     "unit": "Unidad",
-    "units": { "DAY": "Días", "WEEK": "Semanas", "MONTH": "Meses" },
+    "units": {
+      "DAY": "Días",
+      "WEEK": "Semanas",
+      "MONTH": "Meses"
+    },
     "endDate": "Última fecha",
     "endDateHint": "Déjalo vacío para repetir sin fin.",
     "recurringHint": "Las próximas visitas se crean automáticamente. Después puedes omitir o cambiar cualquier visita.",
@@ -224,13 +234,23 @@
     "endSeries": "Dejar de repetir desde esta visita",
     "endSeriesConfirm": "¿Eliminar esta visita y todas las posteriores de la serie? Las visitas completadas se conservan.",
     "editWhich": "¿Qué visitas quieres cambiar?",
-    "scope": { "THIS": "Solo esta visita", "FUTURE": "Esta y las siguientes", "ALL": "Toda la serie" },
+    "scope": {
+      "THIS": "Solo esta visita",
+      "FUTURE": "Esta y las siguientes",
+      "ALL": "Toda la serie"
+    },
     "scopeHint": {
       "THIS": "Las demás visitas no cambian.",
       "FUTURE": "Las visitas anteriores no cambian.",
       "ALL": "Actualiza todas las próximas visitas. Las completadas no se modifican."
     },
-    "actions": { "start": "Iniciar", "complete": "Marcar como completada", "skip": "Omitir esta visita", "cancel": "Cancelar", "reopen": "Reabrir" },
+    "actions": {
+      "start": "Iniciar",
+      "complete": "Marcar como completada",
+      "skip": "Omitir esta visita",
+      "cancel": "Cancelar",
+      "reopen": "Reabrir"
+    },
     "statusChanged": {
       "SCHEDULED": "Limpieza reabierta.",
       "IN_PROGRESS": "Limpieza iniciada.",
@@ -288,9 +308,26 @@
       "CANCELLED": "Cancelada",
       "SKIPPED": "Omitida"
     },
-    "invoice": { "DRAFT": "Borrador", "SENT": "Enviada", "PAID": "Pagada", "OVERDUE": "Vencida", "CANCELLED": "Cancelada" },
-    "quote": { "DRAFT": "Borrador", "SENT": "Enviada", "APPROVED": "Aprobada", "REJECTED": "Rechazada", "CONVERTED": "Programada", "EXPIRED": "Vencida" },
-    "booking": { "PENDING": "Esperando revisión", "APPROVED": "Aprobada", "DECLINED": "Rechazada" }
+    "invoice": {
+      "DRAFT": "Borrador",
+      "SENT": "Enviada",
+      "PAID": "Pagada",
+      "OVERDUE": "Vencida",
+      "CANCELLED": "Cancelada"
+    },
+    "quote": {
+      "DRAFT": "Borrador",
+      "SENT": "Enviada",
+      "APPROVED": "Aprobada",
+      "REJECTED": "Rechazada",
+      "CONVERTED": "Programada",
+      "EXPIRED": "Vencida"
+    },
+    "booking": {
+      "PENDING": "Esperando revisión",
+      "APPROVED": "Aprobada",
+      "DECLINED": "Rechazada"
+    }
   },
   "customers": {
     "subtitle": "Todas las personas para quienes limpias, con sus casas e historial.",
@@ -429,8 +466,17 @@
     "convertedNotice": "Esta cotización se programó para el {date}.",
     "empty": "Todavía no hay cotizaciones",
     "emptyText": "Crea una cotización para enviar un presupuesto profesional.",
-    "kind": { "SERVICE": "Servicio", "ADDON": "Extra", "CUSTOM": "Cargo" },
-    "status": { "DRAFT": "Cotización pasada a borrador.", "SENT": "Cotización marcada como enviada.", "APPROVED": "Cotización aprobada.", "REJECTED": "Cotización marcada como rechazada." },
+    "kind": {
+      "SERVICE": "Servicio",
+      "ADDON": "Extra",
+      "CUSTOM": "Cargo"
+    },
+    "status": {
+      "DRAFT": "Cotización pasada a borrador.",
+      "SENT": "Cotización marcada como enviada.",
+      "APPROVED": "Cotización aprobada.",
+      "REJECTED": "Cotización marcada como rechazada."
+    },
     "created": "Cotización creada.",
     "saved": "Cotización guardada.",
     "deleted": "Cotización eliminada.",
@@ -639,7 +685,11 @@
     "deleteConfirm": "¿Eliminar este producto?",
     "deleted": "Producto eliminado.",
     "saved": "Producto guardado.",
-    "availability": { "IN_STOCK": "Disponible", "OUT_OF_STOCK": "Agotado", "UNKNOWN": "Desconocida" },
+    "availability": {
+      "IN_STOCK": "Disponible",
+      "OUT_OF_STOCK": "Agotado",
+      "UNKNOWN": "Desconocida"
+    },
     "categories": {
       "ALL_PURPOSE": "Limpiadores multiuso",
       "DISINFECTANT": "Desinfectantes",
@@ -655,7 +705,12 @@
       "VACUUM": "Accesorios de aspiradora",
       "OTHER": "Otros"
     },
-    "unitsPlural": { "count": "unidades", "rolls": "rollos", "sheets": "hojas", "pack": "paquetes" },
+    "unitsPlural": {
+      "count": "unidades",
+      "rolls": "rollos",
+      "sheets": "hojas",
+      "pack": "paquetes"
+    },
     "units": {
       "fl_oz": "fl oz",
       "gal": "gal",
@@ -758,7 +813,12 @@
     "exportTitle": "Exportar tus datos",
     "exportHint": "Descarga una copia completa de los registros de tu negocio cuando quieras.",
     "exportAll": "Copia de seguridad completa (JSON)",
-    "exportCsv": { "customers": "Clientes (CSV)", "appointments": "Limpiezas (CSV)", "invoices": "Facturas (CSV)", "payments": "Pagos (CSV)" },
+    "exportCsv": {
+      "customers": "Clientes (CSV)",
+      "appointments": "Limpiezas (CSV)",
+      "invoices": "Facturas (CSV)",
+      "payments": "Pagos (CSV)"
+    },
     "backupNote": "Tus datos se guardan en el espacio privado de tu empresa. Descarga una copia de seguridad con regularidad; tu proveedor de hosting también debe programar copias del servidor.",
     "integrationsTitle": "Integraciones",
     "connected": "Conectado",
@@ -808,7 +868,11 @@
     "compensation": "Pago",
     "compensationHint": "Se usa para calcular el pago de cada trabajo y las nóminas. También puedes fijar un monto en cualquier trabajo.",
     "payType": "Se paga por",
-    "payTypes": { "HOURLY": "Hora", "PER_JOB": "Trabajo", "PERCENT": "Porcentaje del precio" },
+    "payTypes": {
+      "HOURLY": "Hora",
+      "PER_JOB": "Trabajo",
+      "PERCENT": "Porcentaje del precio"
+    },
     "hourlyRate": "Tarifa por hora",
     "perJob": "Monto por trabajo",
     "payPercent": "Porcentaje del precio (%)",
@@ -907,8 +971,16 @@
     "badTransition": "Ese cambio de estado no está permitido.",
     "approvedBy": "Aprobado por {name} el {date}",
     "publishedOn": "Publicado el {date}",
-    "statuses": { "DRAFT": "Borrador", "APPROVED": "Aprobado", "PUBLISHED": "Publicado" },
-    "status": { "DRAFT": "El recibo volvió a borrador.", "APPROVED": "Recibo aprobado.", "PUBLISHED": "Recibo publicado al miembro del equipo." },
+    "statuses": {
+      "DRAFT": "Borrador",
+      "APPROVED": "Aprobado",
+      "PUBLISHED": "Publicado"
+    },
+    "status": {
+      "DRAFT": "El recibo volvió a borrador.",
+      "APPROVED": "Recibo aprobado.",
+      "PUBLISHED": "Recibo publicado al miembro del equipo."
+    },
     "statusHint": {
       "DRAFT": "Borrador: puedes editar montos y agregar ajustes. El miembro del equipo todavía no lo ve.",
       "APPROVED": "Aprobado: publícalo para que el miembro del equipo lo vea, o vuelve a borrador para editarlo.",
@@ -941,7 +1013,11 @@
     "photos": "Fotos",
     "noPhotos": "Todavía no hay fotos.",
     "photoType": "Tipo de foto",
-    "kind": { "BEFORE": "Antes", "AFTER": "Después", "ISSUE": "Problema" },
+    "kind": {
+      "BEFORE": "Antes",
+      "AFTER": "Después",
+      "ISSUE": "Problema"
+    },
     "choosePhotos": "Elegir fotos",
     "photosChosen": "{count} foto(s) seleccionada(s)",
     "upload": "Subir",
@@ -1037,7 +1113,12 @@
     "stop": "Parada {n}",
     "todayRoute": "Ruta de hoy en Google Maps",
     "todayRouteStops": "{count} parada(s) pendiente(s), en orden de ruta",
-    "nav": { "jobs": "Mis trabajos", "pay": "Mi pago", "messages": "Mensajes", "account": "Cuenta" },
+    "nav": {
+      "jobs": "Mis trabajos",
+      "pay": "Mi pago",
+      "messages": "Mensajes",
+      "account": "Cuenta"
+    },
     "myJobs": "Mis trabajos",
     "job": "Trabajo",
     "supervisorIntro": "Tus trabajos asignados. Abre un trabajo para ver la dirección, el cronómetro, la lista de tareas y las fotos.",
@@ -1076,7 +1157,11 @@
     "statusNotConfigured": "El envío de correos aún no está configurado, así que el mensaje se guardó en tu bandeja de salida (Configuración → Datos) pero no se entregó.",
     "statusFailed": "No se pudo enviar el correo. Inténtalo de nuevo.",
     "noCustomerEmail": "Este cliente no tiene correo electrónico. Agrégalo primero a su perfil.",
-    "status": { "SENT": "Enviado", "NOT_CONFIGURED": "No entregado (correo sin configurar)", "FAILED": "Falló" }
+    "status": {
+      "SENT": "Enviado",
+      "NOT_CONFIGURED": "No entregado (correo sin configurar)",
+      "FAILED": "Falló"
+    }
   },
   "pdf": {
     "invoice": "Factura",

@@ -40,7 +40,7 @@ export function MemberForm({ initial, onDone }: { initial?: MemberInitial; onDon
         />
         <Input name="phone" type="tel" label={t("customers.phone")} defaultValue={initial?.phone ?? ""} />
         <Input name="email" type="email" label={t("customers.email")} defaultValue={initial?.email ?? ""} />
-        <Input name="color" type="color" label={t("settings.color")} defaultValue={initial?.color ?? "#14a37f"} className="h-10 p-1" />
+        <Input name="color" type="color" label={t("settings.color")} defaultValue={initial?.color ?? "#14a37f"} wrapperClass="max-w-[7rem]" className="h-10 cursor-pointer p-1" />
       </div>
       <div className="rounded-lg border border-gray-200 p-4">
         <p className="mb-3 text-sm font-semibold text-gray-900">{t("team.compensation")}</p>
@@ -184,7 +184,8 @@ export function CreateLoginForm({ cleanerId, email, position }: { cleanerId: str
     <ActionForm action={createLogin} className="space-y-3">
       <input type="hidden" name="cleanerId" value={cleanerId} />
       <p className="text-sm text-gray-600">{t("team.createLoginHint", { role: t(`roles.${position}`) })}</p>
-      <div className="grid gap-3 sm:grid-cols-2">
+      {/* Stacked: this form sits in the narrow side column of /team/[id]. */}
+      <div className="grid gap-3">
         <Input name="email" type="email" label={t("settings.loginEmail")} defaultValue={email ?? ""} required autoComplete="off" />
         <Input name="password" type="text" label={t("team.tempPassword")} hint={t("team.tempPasswordHint")} required autoComplete="new-password" />
       </div>

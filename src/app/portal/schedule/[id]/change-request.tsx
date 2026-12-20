@@ -27,8 +27,8 @@ export function ChangeRequest({ appointmentId, minDate }: { appointmentId: strin
   }
   return (
     <ActionForm action={requestScheduleChange} onSuccess={() => router.refresh()} className="space-y-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-soft">
-      <input type="hidden" name="appointmentId" value={appointmentId} />
-      <input type="hidden" name="kind" value={kind} />
+      <input type="hidden" hidden name="appointmentId" value={appointmentId} />
+      <input type="hidden" hidden name="kind" value={kind} />
       <p className="font-medium text-gray-900">{kind === "RESCHEDULE" ? t("portal.schedule.requestReschedule") : t("portal.schedule.requestCancel")}</p>
       <p className="text-sm text-gray-600">{kind === "RESCHEDULE" ? t("portal.schedule.rescheduleHelp") : t("portal.schedule.cancelHelp")}</p>
       {kind === "RESCHEDULE" && (

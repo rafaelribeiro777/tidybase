@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { requireWorker } from "@/lib/context";
 import { formatMinutes } from "@/features/team/payroll";
 import { loadMyStatement } from "@/features/jobs/job-access";
-import { Card, PageHeader, Table, td, th } from "@/components/ui";
+import { Card, PageHeader } from "@/components/ui";
 
 export async function generateMetadata() {
   const { t } = await requireWorker();
@@ -19,31 +19,25 @@ export default async function MyStatementPage({ params }: { params: Promise<{ id
     <div className="space-y-6">
       <PageHeader back={{ href: "/work/pay", label: t("work.nav.pay") }} title={t("payroll.statement")} subtitle={`${fmt.date(s.periodStart)} – ${fmt.date(s.periodEnd)}`} />
       <Card padded={false}>
-        <Table>
-          <thead>
-            <tr>
-              <th className={th}>{t("appointments.date")}</th>
-              <th className={th}>{t("pdf.description")}</th>
-              <th className={`${th} text-right`}>{t("team.hours")}</th>
-              <th className={`${th} text-right`}>{t("invoices.amount")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {s.lines.map((l) => (
-              <tr key={l.id}>
-                <td className={`${td} whitespace-nowrap`}>{fmt.date(l.date)}</td>
-                <td className={td}>{l.description}</td>
-                <td className={`${td} text-right tabular-nums`}>{l.minutes ? formatMinutes(l.minutes) : "—"}</td>
-                <td className={`${td} text-right tabular-nums`}>{fmt.money(l.amountCents)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </Table>
-        <div className="flex justify-end gap-8 px-5 py-4 text-sm">
+        <ul className="divide-y divide-gray-100">
+          {s.lines.map((l) => (
+            <li key={l.id} className="flex items-center gap-3 px-5 py-3">
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium text-gray-900 [overflow-wrap:anywhere]">{l.description}</span>
+                <span className="block text-xs text-gray-500">
+                  {fmt.date(l.date)}
+                  {l.minutes ? <span className="tabular-nums"> · {formatMinutes(l.minutes)} h</span> : null}
+                </span>
+              </span>
+              <span className="shrink-0 text-sm font-semibold tabular-nums text-gray-900">{fmt.money(l.amountCents)}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-b-2xl border-t border-gray-200 bg-gray-50/70 px-5 py-4 text-sm">
           <span className="text-gray-600">
-            {t("team.hours")}: <span className="tabular-nums text-gray-900">{formatMinutes(s.minutes)}</span>
+            {t("team.hours")}: <span className="font-medium tabular-nums text-gray-900">{formatMinutes(s.minutes)}</span>
           </span>
-          <span className="text-base font-semibold">
+          <span className="text-base font-semibold text-gray-900">
             {t("pdf.total")}: <span className="tabular-nums">{fmt.money(s.totalCents)}</span>
           </span>
         </div>
